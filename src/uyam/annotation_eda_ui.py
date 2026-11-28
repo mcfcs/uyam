@@ -203,7 +203,7 @@ roughly 2–3× more posts sarcastic than a careful human would; most true sarca
         )
 
     with st.expander("6 · Big set vs gold: language (code-switching) and media"):
-        st.markdown("**By language** (rule-based `language_rule`, κ 0.84 with Gio)")
+        st.markdown("**By language** (rule-based `language_rule`, κ 0.80 with Gio on 297 gold posts)")
         st.dataframe(v5["language"], hide_index=True, width="stretch")
         st.markdown("**By post type** (what the comment replies to)")
         st.dataframe(v5["post_type"], hide_index=True, width="stretch")
@@ -254,7 +254,8 @@ roughly 2–3× more posts sarcastic than a careful human would; most true sarca
 - One human annotator (no inter-annotator κ for humans); many first passes were made with Claude's suggestion
   visible (reported separately as "blind").
 - Media: most human-judged sarcasm sits in replies to images/video that no model sees.
-- Language: annotators' own language votes are unreliable; a rule-based label is used instead (κ 0.84).
+- Language: annotators' own language votes are unreliable; a rule-based label is used instead (κ 0.80; it still
+  calls about half of Tagalog posts Taglish).
 - The whole-set human rate is an estimate from a stratified sample.
 
 **If asked "why not just use the strictest model?"** Llama-SEA-LION alone matches Gio's rate and has the best single

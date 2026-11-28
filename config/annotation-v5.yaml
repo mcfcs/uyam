@@ -1,7 +1,7 @@
 # dataset-v5: the v4 guideline-prompt pilot grown to v3's 21,000 posts (Gio's
 # go, 2026-11-24). Same prompt (guide-v1.1), same three local models, majority
 # vote; the 5,000 pilot items keep their votes. Language for analysis comes from
-# aux.lid.language_rule (kappa 0.84 vs the gold), not from the model votes.
+# aux.lid.language_rule (kappa 0.80 vs the 297-item gold), not from the model votes.
 #
 # Use with --config-path config/annotation-v5.yaml. Its OWN database, made once:
 #   uyam annotate fork-extend --config-path config/annotation-v4.yaml \

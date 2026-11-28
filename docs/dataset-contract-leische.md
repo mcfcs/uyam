@@ -165,9 +165,10 @@ Auxiliary signals (`aux`):
     count). Words are tagged with wordfreq's English and Filipino frequency
     lists (Tagalog if ≥10× more frequent in Filipino), and fastText decides
     only words neither list knows (`rule_version` `L-rules-v2`). The card
-    reports `language_rule_vs_human_gold`: on the 111 gold items, κ 0.84 (91%;
-    English 46/49, Taglish 48/51, Tagalog 7/11), against 0.28 for the v3
-    ensemble and 0.08 for the v4 ensemble. **Recommended language label for
+    reports `language_rule_vs_human_gold`: on the full gold (297 usable
+    items) κ 0.80 (accuracy 88.6%; English 88/93, Taglish 154/161, **Tagalog
+    only 21/43**, the rest called Taglish), against the LLM ensembles' 0.51
+    (v1/v2), 0.37 (v3) and 0.19 (v4/v5). (On the first 111 items it was 0.84.) **Recommended language label for
     per-language analyses.** No label changed; `labels.language` is still the
     ensemble's. v3: English 6,537, Tagalog 1,217, Taglish 13,246; the
     smallest language × sarcasm cell is Tagalog-sarcastic, 360.

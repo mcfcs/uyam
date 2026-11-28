@@ -4,7 +4,7 @@ What has changed in **uyam** (data collection and annotation) that the thesis
 (**tsis**) needs to know about. The source of truth is this file in the uyam
 repo; an identical copy sits at the root of tsis. Newest information first.
 
-- **Last updated:** 2026-11-27 (evening), uyam `f7bb1de`+ (plus this file's commit)
+- **Last updated:** 2026-11-29, uyam `6c2c768`+ (plus this file's commit)
 - **Dataset the manuscript and all leische results use:** `dataset-v1`
   (`prompt_version = sarc-v2`, exported 2026-09-15). **Still current.**
 - **`dataset-v2` is exported** (2026-11-22 00:34 PHT, `uyam_commit`
@@ -56,7 +56,8 @@ repo; an identical copy sits at the root of tsis. Newest information first.
     Gio's gold (297 usable): Cohen's κ 0.31 (blind 0.57), F1 0.40, precision
     0.27, recall 0.81. That's the same as v4, since the gold posts were in the
     pilot.
-  - **Language (rule-based `aux.lid.language_rule`, κ 0.84 vs gold):** English
+  - **Language (rule-based `aux.lid.language_rule`, κ 0.80 vs the 297-item
+    gold; 0.84 was on the first 111; Tagalog is the weak class, 21/43):** English
     6,537 (923 sarcastic), Tagalog 1,217 (373), Taglish 13,246 (3,339).
   - **Media:** replies to text posts are 16.2% sarcastic, image 26.9%, video
     35.0%; 9,810 text-only rows (1,582 sarcastic). Author history ≤ 48 h:
@@ -574,8 +575,8 @@ these requests reach them without uyam editing their repos.
   schema as v3). Please run one short condition on it (1 fold, a few epochs)
   to check that the loader and training work. It is a pilot, so don't report
   its numbers as results. Its `labels.language` is unreliable (κ 0.08 vs the
-  gold). For language slices use `aux.lid.language_rule` (κ 0.84 vs the
-  gold; see the contract).
+  gold). For language slices use `aux.lid.language_rule` (κ 0.80 vs the
+  297-item gold; see the contract).
 - **To leische (2026-11-23): `dataset-v3` exists** (the adviser's
   equal-size, majority-vote re-annotation; 21,000 rows). Gio will send the
   bundle. Its schema is v2's, plus inline `media_context` and the card's
@@ -669,6 +670,12 @@ Decisions and requests (Gio's notes, `20261125 - Consultation`):
 
 ## 11. Change log
 
+- **2026-11-29**: **correction.** The rule-based language κ against the full
+  gold (297 usable items) is **0.80** (accuracy 88.6%; English 88/93,
+  Taglish 154/161, Tagalog 21/43). The 0.84 quoted since 2026-11-24 was on
+  the first 111 items. The manuscript and the thesis guide should quote 0.80
+  (source: `dataset_card-v5.json` → `agreement.language_rule_vs_human_gold`).
+  New: `tsisdetails_uyam.md` at the uyam root for tsis's thesis guide.
 - **2026-11-27 (night)**: Gio tagged all 57 false positives. About 75% are
   literal or direct statements, mostly negative (H10 24 + "direct" 19),
   then H4 5, H5 5, D1 4 and H14 1. Gio agrees most with Llama-SEA-LION

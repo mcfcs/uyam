@@ -14,7 +14,8 @@ Filipino frequency lists (L-rules-v2): a word is Tagalog when it is at least
 10x more frequent in Filipino than in English, else English, and fastText
 only decides words neither list knows. fastText alone ranks English above
 Tagalog for common Tagalog words (L-rules-v1 got 1/11 Tagalog gold items;
-v2 gets 7/11, kappa 0.84 overall). The LLM language votes under the
+v2 gets 7/11, kappa 0.84 overall; on the full 297-item gold kappa 0.80,
+with Tagalog still the weak class at 21/43). The LLM language votes under the
 guideline prompt called most English targets Taglish (v4 pilot: kappa 0.08).
 The plain `language` field is kept unchanged for v1-v3 comparability.
 

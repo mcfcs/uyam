@@ -422,7 +422,7 @@ def _datasets(live: dict[str, Any]) -> None:
 4. **v4 → v5: scale.** The guideline setup on the same 21,000 posts as v3, so v3 and v5 differ only in the prompt.
 
 **Fixed across v3–v5:** the posts' context snapshots (what the annotators saw), the gold set, the filters,
-and the language label (the rule-based field, κ 0.84 with Gio, replaces the LLMs' language votes for analysis).
+and the language label (the rule-based field, κ 0.80 with Gio on 297 items, replaces the LLMs' language votes for analysis).
 """
     )
 
@@ -692,8 +692,8 @@ def _misc() -> None:
 **Other details worth having at hand:**
 - **Language labels:** the LLMs' language votes broke under the guideline prompt (English posts called Taglish;
   κ 0.08). Language for analysis now comes from a rule (the guideline's L-rules on word-level tags from fastText and
-  English/Filipino word-frequency lists): **κ 0.84 (91%) with Gio**. v3 by the rule: English 6,537, Tagalog 1,217,
-  Taglish 13,246.
+  English/Filipino word-frequency lists): **κ 0.80 (88.6%) with Gio on all 297 gold items** (English 88/93, Taglish
+  154/161, Tagalog only 21/43). v3 by the rule: English 6,537, Tagalog 1,217, Taglish 13,246.
 - **Taglish definition:** a post that meaningfully mixes both languages (neither ≥ ~90% of counted words), judged
   per post, so it covers intra- and inter-sentential switching; a single particle ("po", "naman") doesn't count.
 - **Phatic filter:** greetings, thanks and birthday wishes with nothing else are excluded as targets (1,417); 120
