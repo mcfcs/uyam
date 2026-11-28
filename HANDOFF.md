@@ -116,6 +116,22 @@ still covers everything up to ~2 days ago.
 
 ## Session log
 
+### 2026-11-29 — tsisdetails_uyam.md for tsis's thesis guide
+
+**Context (Gio):** tsis now has a local thesis guide (`site/`, port 6616)
+that reads `tsisdetails_uyam.md` from uyam `origin/main`. Its prompt is in
+tsis `site/content/requests.md`.
+
+**Done (`4298d24`, tsis mirror `a8b5d06`):** `tsisdetails_uyam.md` at the
+uyam root (6 sections per the tsis spec: card figures, pipeline stage
+counts, the version table, paraphrased FP examples by tag class,
+collection/ethics facts, open questions). **Correction:** the language-rule
+κ on all 297 gold items is **0.80** (Tagalog 21/43); 0.84 was on the first
+111. Fixed in UYAM_LATEST, the contract, the notes/EDA pages, lid.py and the
+v5 config. Keep `tsisdetails_uyam.md` current whenever its numbers change
+(same rule as UYAM_LATEST); the uyam repo is public, so FP examples stay
+paraphrased and generalized.
+
 ### 2026-11-27 (night) — false-positive tags reviewed
 
 **Gio** tagged all 57 (`data/fp_tags.json`, local) and said he agrees a lot
