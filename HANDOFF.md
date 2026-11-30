@@ -137,7 +137,8 @@ in uyam's docs. The defense is **2026-12-02**.
     (80 flagged); unanimous 0.37 [0.17, 0.54].
   - guideline − v3: +0.11 [+0.01, +0.21]; guideline − v1: +0.03; unanimous
     − majority: +0.06 [−0.12, +0.22].
-  - Language rule κ 0.79 (Tagalog 21/44).
+  - Language rule κ 0.79 (Tagalog 21/44). Plain fastText LID (tsis asked):
+    accuracy 0.760 (228/300), κ 0.54, Tagalog 1/44.
   - 59 false positives; 2 untagged (a new reminder for Gio).
 - UYAM_LATEST, `tsisdetails_uyam.md`, GUIDELINE (§1, §6), README and the
   contract no longer describe a suggestion step. The contract still names

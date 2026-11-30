@@ -34,8 +34,10 @@ items, 26 sarcastic (every gold figure here was re-scored on all 300 on
 **κ 0.786, accuracy 0.880 on all 300** items. That's English 88/93, Taglish
 155/163, **Tagalog 21/44** (the rest are called Taglish). **The manuscript's
 0.84 was on the first 111 items: quote 0.79.** The plain fastText LID
-(90%-only rule) scored accuracy 0.761 on the earlier 297-item basis (card →
-`agreement.lid_vs_human_gold_language`).
+(90%-only rule, `lid_results.language`) scores **accuracy 0.760 (228/300), κ
+0.536 on all 300**: English 70/93, Taglish 157/163, Tagalog 1/44 (43 called
+Taglish). The card's `agreement.lid_vs_human_gold_language` says 0.761 because
+it was computed on 297.
 
 **Fleiss' κ among the three annotators** (card → `agreement.labels.*.fleiss_kappa`,
 21,000 items each):
