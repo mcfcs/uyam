@@ -1,6 +1,6 @@
 """Uyam gold labeling: a stand-alone Streamlit site with only the Annotation Review tab.
 
-Launched by run-label-app.bat on port 8502 (the main app stays on 8501). It
+Started by run-app.bat on port 8502, next to the main app on 8501. It
 loads nothing else (no corpus, no collection or pipeline panels), so every
 click re-runs only the review page. A second, lazy tab shows the Progress
 notes (the main app's notes page, read-only). Same database, same blind-first rules,

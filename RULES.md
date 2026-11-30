@@ -192,9 +192,13 @@ These protect the thesis. Breaking one silently can invalidate results.
 - Agents may run **smoke checks** against a temporary `data_dir` (scratchpad
   or `tmp_path`), for example a one-day archive pull into a throwaway directory.
 - Infrastructure: local machine has 8 GB VRAM. The remote Ollama box (24 GB,
-  Tailscale) is at `http://100.102.10.69:11434`. Streamlit is launched with
-  `run-app.bat` on port 8501 and is used remotely over Tailscale. From a tool
-  shell: `cmd /c <absolute path>\run-app.bat` with PowerShell redirects.
+  Tailscale) is at `http://100.102.10.69:11434`. **One launcher for every web
+  app:** `run-app.bat` starts the main app (8501) and the labeling site (8502)
+  in their own minimized windows, logging to `data/.app-main.log` and
+  `data/.app-label.log`; `run-app.bat main` / `run-app.bat label` starts one.
+  It frees the port first and reports when each app listens. From a tool
+  shell: `Start-Process cmd.exe -ArgumentList '/c','<abs path>\run-app.bat'
+  -WindowStyle Hidden` (without `-Wait`, which would also wait on the apps).
 - Local C: drive had ~109 GB free on 2026-11-10 (it was down to ~35 GB in
   2026-08). Check before large model pulls or archive crawls.
 

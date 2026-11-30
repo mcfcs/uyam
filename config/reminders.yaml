@@ -115,7 +115,7 @@ reminders:
     title: Finish the gold subset (300 items)
     details: >
       Fastest: the labeling-only site at http://100.71.83.125:8502
-      (run-label-app.bat), or the main app's "Annotation Review" tab. Needed for the human-vs-ensemble
+      (run-app.bat starts it), or the main app's "Annotation Review" tab. Needed for the human-vs-ensemble
       Cohen's κ (leische H1/U3). Redrawn 2026-11-22 with sarcastic and split
       items weighted ×2: 62 of the 300 are ensemble-sarcastic. Your 31 labels
       are kept. Label each item blind first, using docs/GUIDELINE.md v1.1:
