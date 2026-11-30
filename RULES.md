@@ -129,7 +129,7 @@ replacing it:
 | The dataset card is strict JSON (no NaN) | `test_annotate_export.py` |
 | Every exported row carries media_context (post type + unseen-media flags) and the card reports it per slice | `test_media_context.py` |
 | A re-annotation fork never changes the source DB; only the configured lineup's votes are aggregated; the v3 lineup is local-only with no adjudicator; target_priority survives re-select | `test_annotate_v3.py` |
-| The Progress notes tab is read-only, scores gold on first passes without votes_seen items, and splits blind vs Claude-assisted | `test_progress_notes.py` |
+| The Progress notes tab is read-only and scores gold on first passes over all gold items (the votes_seen items count since Gio's 2026-11-29 decision; the exclusion stays available) | `test_progress_notes.py` |
 | The Annotation EDA page is read-only and its vote-count, estimate and version-table figures are computed from stored votes and the gold | `test_annotation_eda.py` |
 | Rule comparison re-aggregates stored votes only (no model run, no DB write); unanimous is the only pre-named rule, the rest are reported as exploratory | `test_rule_compare.py` |
 | False-positive tags are written only to data/fp_tags.json (atomically); gold labels and the database are never changed | `test_fp_tagging.py` |

@@ -203,7 +203,7 @@ roughly 2–3× more posts sarcastic than a careful human would; most true sarca
         )
 
     with st.expander("6 · Big set vs gold: language (code-switching) and media"):
-        st.markdown("**By language** (rule-based `language_rule`, κ 0.80 with Gio on 297 gold posts)")
+        st.markdown("**By language** (rule-based `language_rule`, κ 0.79 with Gio on 300 gold posts)")
         st.dataframe(v5["language"], hide_index=True, width="stretch")
         st.markdown("**By post type** (what the comment replies to)")
         st.dataframe(v5["post_type"], hide_index=True, width="stretch")
@@ -220,7 +220,7 @@ roughly 2–3× more posts sarcastic than a careful human would; most true sarca
     with st.expander("7 · Comparison across annotation versions (labels, code-switching, context)", expanded=True):
         st.dataframe(d["versions"], hide_index=True, width="stretch")
         st.caption(
-            "Gold κ/F1/precision/recall: each version's training label vs Gio (297 usable gold posts). Language is the "
+            "Gold κ/F1/precision/recall: each version's training label vs Gio (300 gold posts). Language is the "
             "rule-based label for every version. v1/v2 share labels; v4 is the 5,000-post pilot (its gold numbers equal "
             "v5's because the gold posts were in the pilot). Author history: share of rows with ≥ 1 same-author post "
             "within 48 h."
@@ -251,8 +251,7 @@ roughly 2–3× more posts sarcastic than a careful human would; most true sarca
    tested with the unanimous-label variant.
 
 **Limitations to state before they're asked:**
-- One human annotator (no inter-annotator κ for humans); many first passes were made with Claude's suggestion
-  visible (reported separately as "blind").
+- One human annotator (no inter-annotator κ for humans).
 - Media: most human-judged sarcasm sits in replies to images/video that no model sees.
 - Language: annotators' own language votes are unreliable; a rule-based label is used instead (κ 0.80; it still
   calls about half of Tagalog posts Taglish).

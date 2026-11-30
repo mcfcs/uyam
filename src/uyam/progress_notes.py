@@ -38,16 +38,19 @@ def _has_table(conn: sqlite3.Connection, table: str) -> bool:
 @dataclass(frozen=True)
 class GoldItem:
     sarcastic: int
-    blind: bool  # no Claude suggestion was showing at the first save
+    blind: bool  # recorded per save; not reported (Gio, 2026-11-29)
 
 
-def load_gold(main_db: Path) -> tuple[dict[str, GoldItem], dict[str, int]]:
+def load_gold(
+    main_db: Path, *, include_votes_seen: bool = True
+) -> tuple[dict[str, GoldItem], dict[str, int]]:
     """Gio's gold labels as every human-vs-model score uses them.
 
-    The first pass (first_pass_json) when stored, else the saved label; items
-    whose model votes were shown before the first save (votes_seen) are left
-    out. ``blind`` is False when the Claude suggestion was showing first
-    (Gio counts those as his labels; the blind view is a sensitivity check).
+    The first pass (first_pass_json) when stored, else the saved label. All
+    300 gold items count: the 3 saved with model votes showing (votes_seen)
+    were checked by Gio and are valid labels (decision 2026-11-29), so
+    ``include_votes_seen`` defaults to True; ``stats["votes_seen"]`` still
+    counts them.
     """
     gold: dict[str, GoldItem] = {}
     stats = {"queue": 0, "labeled": 0, "votes_seen": 0}
@@ -68,7 +71,8 @@ def load_gold(main_db: Path) -> tuple[dict[str, GoldItem], dict[str, int]]:
             stats["labeled"] += 1
             if "votes_seen" in cols and row["votes_seen"]:
                 stats["votes_seen"] += 1
-                continue
+                if not include_votes_seen:
+                    continue
             raw = row["first_pass_json"] if "first_pass_json" in cols else None
             first = json.loads(str(raw)) if raw else {"sarcastic": row["sarcastic"]}
             if first.get("sarcastic") is None:
@@ -155,7 +159,7 @@ def _labels(source: LabelSource) -> dict[str, int] | None:
 
 
 def gold_agreement(gold: dict[str, GoldItem], sources: list[LabelSource]) -> list[dict[str, Any]]:
-    """Each source's agreement with the gold: all items, and blind first passes only."""
+    """Each source's agreement with the gold (F1 and Cohen's kappa on sarcasm)."""
     out: list[dict[str, Any]] = []
     for source in sources:
         labels = _labels(source)
@@ -166,8 +170,6 @@ def gold_agreement(gold: dict[str, GoldItem], sources: list[LabelSource]) -> lis
             continue
         human = [gold[f].sarcastic for f in shared]
         model = [labels[f] for f in shared]
-        blind = [f for f in shared if gold[f].blind]
-        kb = cohen_kappa([gold[f].sarcastic for f in blind], [labels[f] for f in blind])
         ka = cohen_kappa(human, model)
         f1_all = f1(human, model)
         out.append(
@@ -178,9 +180,7 @@ def gold_agreement(gold: dict[str, GoldItem], sources: list[LabelSource]) -> lis
                 "human +": sum(human),
                 "model +": sum(model),
                 "F1 vs gold": None if f1_all is None else round(f1_all, 3),
-                "κ vs gold (all)": None if ka is None else round(ka, 3),
-                "blind items": len(blind),
-                "κ vs gold (blind)": None if kb is None else round(kb, 3),
+                "κ vs gold": None if ka is None else round(ka, 3),
             }
         )
     return out

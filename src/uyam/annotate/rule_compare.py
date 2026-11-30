@@ -1,7 +1,7 @@
 """Re-aggregate stored annotator votes under stricter rules and score them on the gold.
 
 leische's 2026-11-27 reply: the v5 majority label over-calls sarcasm (78 of
-297 gold posts flagged, Gio 26). Before any new LLM run, check whether a
+300 gold posts flagged, Gio 26). Before any new LLM run, check whether a
 stricter rule over the SAME votes agrees better with Gio. No model runs here.
 
 Rules (all from stored votes; none uses the gold):
@@ -199,19 +199,16 @@ def _fmt(x: float | None, ci: tuple[float, float] | None = None, signed: bool = 
 
 def report_markdown(
     rows_all: list[dict[str, Any]],
-    rows_blind: list[dict[str, Any]],
     positives: dict[str, int],
     n_posts: int,
     ds: dict[str, Any],
 ) -> str:
     lines = [
         "| rule | flagged / Gio (all gold) | κ [95% CI] | precision | recall "
-        "| Δκ vs majority [paired CI] | κ blind | positives on all posts |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Δκ vs majority [paired CI] | positives on all posts |",
+        "|---|---|---|---|---|---|---|",
     ]
-    blind = {r["rule"]: r for r in rows_blind}
     for r in rows_all:
-        b = blind.get(r["rule"], {})
         name = f"**{r['rule']}** (pre-named)" if r["pre-named"] else r["rule"]
         delta = (
             "reference"
@@ -222,7 +219,6 @@ def report_markdown(
             f"| {name} | {r['flagged']} / {r['Gio sarcastic']} | {_fmt(r['kappa'], r['kappa CI'])} "
             f"| {_fmt(r['precision'], r['precision CI'])} | {_fmt(r['recall'], r['recall CI'])} "
             f"| {delta} "
-            f"| {_fmt(b.get('kappa'), b.get('kappa CI'))} "
             f"| {positives[r['rule']]:,} ({100 * positives[r['rule']] / n_posts:.1f}%) |"
         )
     sens = ", ".join(

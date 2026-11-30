@@ -158,7 +158,7 @@ STEPS_DOT = (
   D [label="D: current\\nguideline labels (v4)\\nF1 0.35", fillcolor="#e9f6ec", color="#4c9a5f"];
   A -> B [label="+0.09 (noise-level;\\nkappa +0.12 clears 0)"];
   B -> C [label="+0.05\\n(text-only: +0.19, clears 0)"];
-  D0 -> D [label="+0.03\\n(blind items: +0.22, clears 0)"];
+  D0 -> D [label="+0.03"];
   A -> D [label="+0.195 [+0.04, +0.35]", color="#4c9a5f", fontcolor="#2d6b3c", penwidth=2];
 }"""
 )
@@ -221,11 +221,8 @@ def _live(data_dir: str) -> dict[str, Any]:
         "gold": {
             "queue": gold_stats["queue"],
             "labeled": gold_stats["labeled"],
-            "votes_seen": gold_stats["votes_seen"],
             "scored": len(gold),
             "positives": sum(g.sarcastic for g in gold.values()),
-            "blind": sum(1 for g in gold.values() if g.blind),
-            "blind_positives": sum(g.sarcastic for g in gold.values() if g.blind),
         },
         "agreement": gold_agreement(gold, default_sources(db_dir)),
         "v5": run_progress(db_dir / "annotation-v5.sqlite3", GUIDE, V5_KEYS, V5_TARGET),
@@ -282,8 +279,7 @@ def _adviser(live: dict[str, Any]) -> None:
          f"Guideline v1.1 written (docs/GUIDELINE.md: definition, Says/Means test, cue rules, 14 hard cases). "
          f"{g['labeled']} / {g['queue'] or 300} labeled; finishing tonight."),
         ("2", "A second human annotator", "Gio",
-         "Deferred (doesn't fit the time). Stated as a limitation: one human annotator, no inter-annotator κ. "
-         "Claude's suggestion was shown on many first passes; those count as Gio's labels, with a blind-only κ as a check."),
+         "Deferred (doesn't fit the time). Stated as a limitation: one human annotator, no inter-annotator κ."),
         ("3", "Re-run the 3 main conditions on majority-vote labels", "leische",
          "Data ready: v3/v5 labels ARE majority vote. Exploratory run done (run C below); the full runs wait for v5."),
         ("4", "Zero-shot LLM and simple text-concatenation baselines", "leische",
@@ -295,7 +291,7 @@ def _adviser(live: dict[str, Any]) -> None:
          "Not started. Data supports it; the routing design (null channel) is the model-side answer."),
         ("8", "Reddit API access", "Gio", "Application pending. Collection is frozen until it is approved."),
         ("9", "Ethics clearance", "Gio",
-         "Pending. Must cover the scraper (v1 core), the Arctic Shift archive, pseudonymisation, Claude-assisted gold, retention."),
+         "Pending. Must cover the scraper (v1 core), the Arctic Shift archive, pseudonymisation, retention."),
         ("10", "Release the dataset only after validation and revisions", "all",
          "In place: exports go to leische only, by direct transfer, never GitHub."),
         ("11", "Manuscript: 'Taglish' → 'Filipino'; define code-switching", "tsis",
@@ -367,23 +363,22 @@ Gio's own rate on the gold is about 10%, so the LLMs still over-call relative to
     else:
         st.dataframe(agree, hide_index=True, width="stretch")
         st.caption(
-            "'all' = every gold item Gio labeled (Claude's suggestion was showing on many; Gio counts them as his labels). "
-            "'blind' = first passes with no suggestion showing (a sensitivity check). Items whose model votes were shown "
+            "Scored on all 300 gold items Gio labeled. "
             "first are left out. The v5 row equals v4 until v5 is aggregated (the gold posts are in the pilot)."
         )
     st.markdown(
         """
-**Reading it (final gold set, Nov 25: 297 usable items, 26 sarcastic; bootstrap 95% CIs):**
+**Reading it (final gold set: 300 items, 26 sarcastic; bootstrap 95% CIs):**
 - **The guideline prompt helps, measurably.** Same three equal-size models, same posts, only the prompt differs:
   guideline labels κ **0.31 [0.19, 0.43]** vs old-prompt labels (v3) **0.20 [0.09, 0.32]**; paired difference
   **+0.11 [+0.01, +0.21]**, the one comparison whose interval clears zero.
 - **Equal-size + guideline matches the old big-model setup.** v1/v2 labels (27B + 32B judge) κ 0.27 [0.14, 0.40];
   guideline minus v1 +0.04 [−0.07, +0.16]. So the adviser's equal-size lineup costs nothing once it has the guideline.
-- **Every LLM label set over-calls sarcasm**: 62–78 of 297 posts vs Gio's 26 (precision 0.21–0.27, recall
+- **Every LLM label set over-calls sarcasm**: 62–80 of 300 posts vs Gio's 26 (precision 0.20–0.26, recall
   0.62–0.81). Stricter vote rules trade recall for precision (unanimous guideline votes κ 0.38 [0.18, 0.56]), but
   their gain over majority is not significant (+0.06 [−0.12, +0.24]).
 - Single models: Llama-SEA-LION with the guideline is the best (κ 0.40 [0.21, 0.55]); SEA-LION with the guideline
-  over-calls most (145 of 297). The three agree less with each other under the guideline (Fleiss κ 0.40 → 0.26).
+  over-calls most. The three agree less with each other under the guideline (Fleiss κ 0.40 → 0.26).
 - **Overall agreement is "fair" (κ 0.2–0.4).** Sarcasm stays hard even for a careful human-vs-LLM comparison;
   the gold set is what makes this honest.
 """
@@ -422,7 +417,7 @@ def _datasets(live: dict[str, Any]) -> None:
 4. **v4 → v5: scale.** The guideline setup on the same 21,000 posts as v3, so v3 and v5 differ only in the prompt.
 
 **Fixed across v3–v5:** the posts' context snapshots (what the annotators saw), the gold set, the filters,
-and the language label (the rule-based field, κ 0.80 with Gio on 297 items, replaces the LLMs' language votes for analysis).
+and the language label (the rule-based field, κ 0.79 with Gio on 300 items, replaces the LLMs' language votes for analysis).
 """
     )
 
@@ -523,7 +518,7 @@ Every manuscript F1 is **agreement with the LLM ensemble**, on held-out folds, n
 - **The initial models missed most of Gio's sarcasm** (recall ≈ 0.15): the unanimous rule made labels too
   conservative. Majority labels lift recall to ≈ 0.67.
 - **Labels are the bigger lever than corpus size.** The equal-size/majority step is the clearest single gain
-  (text-only +0.19); the guideline step clears zero on blind items; more author history is near the noise floor
+  (text-only +0.19); more author history is near the noise floor
   (≈ 0.06–0.10 F1 between identical runs).
 - **Context vs text-only is still not consistently better** within a run, in line with the manuscript's RQ1.
 - **Ceiling:** at 111 items the best model's κ with Gio (0.25) was about half its own labels' κ (0.48); more training rows (v5: ~4×) should help.
@@ -570,16 +565,10 @@ sarcastic and split-vote items weighted ×2 so the answer key has enough positiv
 `docs/GUIDELINE.md` v1.1 (definition: says ≠ means, a real attitude behind it, and a cue an ordinary reader can see;
 hugot / self-pity / playful praise can count (decision D1); hate speech and situational irony don't).
 
-**Now:** {g['labeled']} labeled of {g['queue'] or 300}; {g['scored']} usable for scoring
-({g['votes_seen']} left out because model votes were shown first); **{g['positives']} sarcastic**.
-Blind first passes: {g['blind']} ({g['blind_positives']} sarcastic).
+**Now:** {g['labeled']} labeled of {g['queue'] or 300}; {g['scored']} scored; **{g['positives']} sarcastic**.
 
 **How it's used.** Evaluation only (never training): it is the common answer key that lets different label sets
 and models be compared fairly, and it turns "agreement with LLMs" into "agreement with a human reader".
-
-**Claude assistance (Gio's decision, Nov 24):** first passes made with Claude's guideline-based suggestion showing
-count as Gio's labels (the primary score). Each label records whether the suggestion was showing, so a blind-only
-score is reported as a sensitivity check. Expect a panel question on this.
 """
     )
 
@@ -630,10 +619,10 @@ them would leak the answer key).
 | 2 | Pre-declare the label plan instead of tuning on the gold: **majority = primary**, unanimous (from the vote share) = sensitivity check | Gio confirms | no cost; keeps the gold a clean test set |
 | 3 | `gold_queue` flag + re-export v3 (and v4) with all 300 gold labels, so leische can re-score its comparison on the full gold now | agent + Gio | minutes + Taildrop |
 | 4 | Export v5 when annotation ends (Thu ~20:00): retry 3 failed items, aggregate (majority), gold + flag | agent | minutes |
-| 5 | leische trains on v5: 3 main conditions × 3 seeds, + the unanimous-label variant; scored on all 297 gold items (overall, text-only, by language) and on its own folds | leische, Gio's go | ~20–25 GPU-h |
+| 5 | leische trains on v5: 3 main conditions × 3 seeds, + the unanimous-label variant; scored on all 300 gold items (overall, text-only, by language) and on its own folds | leische, Gio's go | ~20–25 GPU-h |
 | 6 | Error analysis of LLM-vs-Gio disagreements (descriptive, for the thesis: media, hugot/D1, irony, rhetorical questions) | agent drafts, Gio checks | ~1 h |
 | 7 | Optional / future work: guideline v1.2 → prompt guide-v1.2 → v6 (needs a dev/test split of the gold first) | agent, Gio's go | ~2 days laptop |
-| 8 | D5: re-label the first 31 items blind (2+ weeks after the first pass) for an intra-annotator κ | Gio | ~30 min |
+| 8 | D5: re-label the first 31 items again (2+ weeks after the first pass) for an intra-annotator κ | Gio | ~30 min |
 | 9 | Thesis text: gold method and final agreement table; media finding; equal-size + guideline result | tsis chat | — |
 
 **What to expect from the retrained model:** its training labels agree with Gio at κ ≈ 0.31, so a model trained on
@@ -660,7 +649,7 @@ def _next(live: dict[str, Any]) -> None:
 Improvements (context routing, a guideline v1.2 re-annotation) move to next semester.
 
 **Before the defense, in order:**
-1. ~~Finish gold labeling~~ **done Nov 25** (300; 297 usable, 26 sarcastic).
+1. ~~Finish gold labeling~~ **done Nov 25** (300 items, 26 sarcastic).
 2. ~~Adviser consultation~~ **done Nov 25** (notes in `ADVISER_UPDATE`/UYAM_LATEST §10b).
 3. ~~v5 annotation~~ **done Nov 26, 19:41** (21,000 posts; 4,635 sarcastic).
 4. ~~Export v5~~ **done Nov 27** (majority vote primary; full gold; `gold_queue` flag); sent to phillmyeol.
@@ -692,8 +681,8 @@ def _misc() -> None:
 **Other details worth having at hand:**
 - **Language labels:** the LLMs' language votes broke under the guideline prompt (English posts called Taglish;
   κ 0.08). Language for analysis now comes from a rule (the guideline's L-rules on word-level tags from fastText and
-  English/Filipino word-frequency lists): **κ 0.80 (88.6%) with Gio on all 297 gold items** (English 88/93, Taglish
-  154/161, Tagalog only 21/43). v3 by the rule: English 6,537, Tagalog 1,217, Taglish 13,246.
+  English/Filipino word-frequency lists): **κ 0.79 (88.0%) with Gio on all 300 gold items** (English 88/93, Taglish
+  155/163, Tagalog only 21/44). v3 by the rule: English 6,537, Tagalog 1,217, Taglish 13,246.
 - **Taglish definition:** a post that meaningfully mixes both languages (neither ≥ ~90% of counted words), judged
   per post, so it covers intra- and inter-sentential switching; a single particle ("po", "naman") doesn't count.
 - **Phatic filter:** greetings, thanks and birthday wishes with nothing else are excluded as targets (1,417); 120
@@ -708,7 +697,7 @@ def _misc() -> None:
 1. *Your labels are from LLMs. How do you know they're right?* → The 300-item human gold set; the guideline;
    κ with the gold per label set; label sets agree with each other only moderately (κ 0.38–0.62), which is why the
    human key is used.
-2. *Only one human annotator?* → Yes, a stated limitation; Claude-assisted vs blind scores reported separately.
+2. *Only one human annotator?* → Yes, a stated limitation; a re-label of 31 items gives an intra-annotator check (D5).
 3. *Data not from the official API?* → Archive + scraper, pseudonymised, collection frozen until API and ethics.
 4. *Context didn't help: is the thesis negative?* → RQ1 is null on v1; labels mattered more; routing (null channel)
    tests when context helps; media blindness is quantified.

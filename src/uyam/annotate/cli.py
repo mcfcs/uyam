@@ -489,7 +489,6 @@ def compare_rules_cmd(
     positives = {name: sum(lab.values()) for name, lab in labels.items()}
     report = report_markdown(
         score_rules(labels, gold),
-        score_rules(labels, gold, blind_only=True),
         positives,
         len(votes),
         ds,

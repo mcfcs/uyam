@@ -19,7 +19,7 @@ from uyam.progress_notes import (
     vote_rule_table,
 )
 
-# Four gold items: two blind, one Claude-assisted, one with votes shown (left out).
+# Four gold items; one was saved with model votes showing (still a valid label).
 _GOLD = [
     ("t1_a", 1, {"blind": True}),
     ("t1_b", 0, {"blind": True}),
@@ -55,18 +55,20 @@ def _main_db(tmp_path: Path) -> Path:
     return db_dir
 
 
-def test_load_gold_uses_first_passes_and_drops_votes_seen(tmp_path: Path) -> None:
+def test_load_gold_uses_first_passes_and_counts_every_item(tmp_path: Path) -> None:
     db_dir = _main_db(tmp_path)
     gold, stats = load_gold(db_dir / "annotation.sqlite3")
     assert stats == {"queue": 5, "labeled": 4, "votes_seen": 1}
-    assert {f: (g.sarcastic, g.blind) for f, g in gold.items()} == {
-        "t1_a": (1, True),
-        "t1_b": (0, True),
-        "t1_c": (1, False),
+    # All gold items count (Gio, 2026-11-29); the first pass decides, not the revision.
+    assert {f: g.sarcastic for f, g in gold.items()} == {
+        "t1_a": 1, "t1_b": 0, "t1_c": 1, "t1_d": 0,
     }
+    # The old exclusion is still available on request.
+    strict, _ = load_gold(db_dir / "annotation.sqlite3", include_votes_seen=False)
+    assert "t1_d" not in strict and len(strict) == 3
 
 
-def test_gold_agreement_scores_all_and_blind_and_never_writes(tmp_path: Path) -> None:
+def test_gold_agreement_scores_every_item_and_never_writes(tmp_path: Path) -> None:
     db_dir = _main_db(tmp_path)
     main = db_dir / "annotation.sqlite3"
     before = main.read_bytes()
@@ -74,11 +76,11 @@ def test_gold_agreement_scores_all_and_blind_and_never_writes(tmp_path: Path) ->
     rows = gold_agreement(gold, default_sources(db_dir))
     assert main.read_bytes() == before  # read-only
     [label] = [r for r in rows if r["source"].startswith("v1/v2")]
-    # human a=1 b=0 c=1 vs label a=1 b=0 c=0: one miss on the assisted item.
-    assert label["gold items"] == 3 and label["human +"] == 2 and label["model +"] == 1
-    assert label["F1 vs gold"] == round(f1([1, 0, 1], [1, 0, 0]) or 0, 3)
-    assert label["κ vs gold (all)"] == round(cohen_kappa([1, 0, 1], [1, 0, 0]) or 0, 3)
-    assert label["blind items"] == 2 and label["κ vs gold (blind)"] == 1.0
+    # human a=1 b=0 c=1 d=0 vs label a=1 b=0 c=0 d=1.
+    assert label["gold items"] == 4 and label["human +"] == 2 and label["model +"] == 2
+    assert label["F1 vs gold"] == round(f1([1, 0, 1, 0], [1, 0, 0, 1]) or 0, 3)
+    assert label["κ vs gold"] == round(cohen_kappa([1, 0, 1, 0], [1, 0, 0, 1]) or 0, 3)
+    assert "κ vs gold (blind)" not in label
     # Databases that don't exist (v3/v4/v5 here) are skipped, not errors.
     assert all(r["source"].startswith("v1/v2") for r in rows)
 
