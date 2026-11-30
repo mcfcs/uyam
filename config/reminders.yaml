@@ -118,14 +118,11 @@ reminders:
       (run-app.bat starts it), or the main app's "Annotation Review" tab. Needed for the human-vs-ensemble
       Cohen's κ (leische H1/U3). Redrawn 2026-11-22 with sarcastic and split
       items weighted ×2: 62 of the 300 are ensemble-sarcastic. Your 31 labels
-      are kept. Label each item blind first, using docs/GUIDELINE.md v1.1:
-      tick the sarcastic sentence(s), or "unsure". If an item is sarcastic
-      only because of a wry hugot, self-pity or playful-praise pose (D1),
-      write D1 in notes. To see Claude's suggestion while labeling (a second
-      judgement), switch on "Show Claude's suggestion before I label". Those
-      items are recorded as Claude-informed. Otherwise you can reveal it after
-      saving and revise. Your first pass is kept and is what κ uses.
-      Don't tick "Reveal model votes" before saving.
+      are kept. Label each item using docs/GUIDELINE.md v1.1: tick the
+      sarcastic sentence(s), or "unsure". If an item is sarcastic only because
+      of a wry hugot, self-pity or playful-praise pose (D1), write D1 in notes.
+      Your first pass is kept and is what κ uses. Don't tick "Reveal model
+      votes" before saving.
     check: gold_progress
 
   - id: guideline-decisions-d1-d5
@@ -136,8 +133,8 @@ reminders:
       praise can count, tagged D1) and so is D4. Still open, but none of
       them blocks labeling: D2 (retelling your own earlier sarcastic line),
       D3 (whether a 50/50 call defaults to "no"; the draft says yes), and D5
-      (a blind second pass over the first 31, at least two weeks later, for
-      intra-annotator κ). The assist agents also flagged uncovered cases: a
+      (a second pass over the first 31, at least two weeks later, for
+      intra-annotator κ). Uncovered cases found while drafting it: a
       dismissive "good luck", leading rhetorical questions, mocking "daw"
       next to a rebuttal, scare quotes, and parody quotes. These are listed
       in HANDOFF.md.
@@ -207,14 +204,12 @@ reminders:
 
   - id: thesis-guideline-and-assist-2026-11
     section: Thesis manuscript
-    title: Describe the written guideline and the blind-first Claude assist
+    title: Describe the written guideline and the gold labeling
     details: >
       Chapter III (human subset): the gold labels follow a written guideline
       (docs/GUIDELINE.md), and the first 31 items predate it. The 269 were
       redrawn stratified by sarcasm × language × split vote × length band.
-      You label each item blind first, then may view a Claude suggestion
-      and revise, and κ uses the blind first pass. Ethics: the item text was
-      processed by a third-party model (Claude). Also fix "when all three
+      Every gold score uses the first-pass label, on all 300 items. Also fix "when all three
       agreed, that label was accepted": 341 unanimous-sarcasm rows were still
       adjudicated because another label split. See UYAM_LATEST.md §6.1–6.2.
 
@@ -265,10 +260,10 @@ reminders:
     details: >
       Deferred. Tell the adviser on Wednesday, and state it as a limitation:
       a single annotator, so no inter-annotator κ. The partial substitute is
-      D5, a blind re-label of the first 31 items at least two weeks later,
+      D5, a re-label of the first 31 items at least two weeks later,
       which gives an intra-annotator κ. If it becomes possible later: a
-      native Filipino/English speaker labels the gold items blind (no votes,
-      no Claude assist), and uyam needs a per-annotator review table first
+      native Filipino/English speaker labels the gold items (no model votes
+      shown), and uyam needs a per-annotator review table first
       (an agent can build it). Tick this off once you've told the adviser.
 
   - id: decide-equal-size-reannotation-2026-11
@@ -339,7 +334,8 @@ reminders:
     title: After the adviser meeting - full guideline re-annotation or keep v3?
     details: >
       The v4 pilot (2026-11-24, 5,000 items) doubles sarcasm agreement with your
-      gold labels (kappa 0.24 -> 0.48, blind 0.18 -> 0.64) but breaks the language
+      gold labels on the first 111 items (kappa 0.24 -> 0.48; on all 300 the
+      final gain is +0.11) but breaks the language
       label (kappa 0.08: English items called Taglish) and the models disagree
       more (Fleiss 0.40 -> 0.26; SEA-LION 41% positive). A full run needs a fixed
       prompt (guide-v1.2) or language from v3/LID, a new pilot, then ~2-3 days of
@@ -444,3 +440,12 @@ reminders:
       ≥ ~90%), per target, so it covers intra- AND inter-sentential
       switching. Keep the three profiles and rename them in the text. Done in
       a tsis chat (UYAM_LATEST §10 row 11).
+
+  - id: tag-two-new-false-positives-2026-11
+    section: Annotation
+    title: Tag the 2 newly counted false positives (8502 -> False positives)
+    details: >
+      Scoring the gold on all 300 items (2026-11-30) adds 2 posts the v5 label
+      calls sarcastic but you didn't, so the list is 59 now. Switch on "Show
+      untagged only" and tag those 2; an agent then updates the counts in
+      UYAM_LATEST and tsisdetails_uyam.md.

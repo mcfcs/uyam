@@ -5,12 +5,13 @@ Read by the tsis thesis guide (`site/`) from uyam `origin/main`. Same rules as
 there are no usernames, ids or verbatim post text. Sources abbreviated below:
 **card** = `data/annotated/dataset_card-v5.json` (exported 2026-11-27 03:25,
 `uyam_commit` 7dd6332); **rules** = `uyam annotate compare-rules`
-(`data/rule-compare-annotation-v5.md`); **gold** = Gio's first-pass gold labels
-(297 usable of 300; 3 left out because model votes were shown first).
+(`data/rule-compare-annotation-v5.md`); **gold** = Gio's gold labels, all 300
+items, 26 sarcastic (every gold figure here was re-scored on all 300 on
+2026-11-30; the exported dataset cards still carry earlier 297-item values).
 
 ---
 
-## 1. dataset-v5 card figures tsis can't read (2026-11-29)
+## 1. dataset-v5 card figures tsis can't read (2026-11-29; gold figures 2026-11-30)
 
 **Exclusions** (card → `counts.candidates`; corpus 588,507 → eligible 512,471):
 
@@ -29,12 +30,12 @@ there are no usernames, ids or verbatim post text. Sources abbreviated below:
 120 already-labeled phatic posts are kept and flagged, not excluded (card →
 `counts.phatic_flagged_rows`).
 
-**Language rule vs gold** (card → `agreement.language_rule_vs_human_gold`):
-**κ 0.796, accuracy 0.886 on all 297** items. That's English 88/93, Taglish
-154/161, **Tagalog 21/43** (the rest are called Taglish), from a confusion
-query on the gold. **The manuscript's 0.84 was on the first 111 items:
-update it to 0.80.** The plain fastText LID (90%-only rule) scores accuracy
-0.761 on 297 (card → `agreement.lid_vs_human_gold_language`).
+**Language rule vs gold** (query: gold language vs `lid_results.language_rule`):
+**κ 0.786, accuracy 0.880 on all 300** items. That's English 88/93, Taglish
+155/163, **Tagalog 21/44** (the rest are called Taglish). **The manuscript's
+0.84 was on the first 111 items: quote 0.79.** The plain fastText LID
+(90%-only rule) scored accuracy 0.761 on the earlier 297-item basis (card →
+`agreement.lid_vs_human_gold_language`).
 
 **Fleiss' κ among the three annotators** (card → `agreement.labels.*.fleiss_kappa`,
 21,000 items each):
@@ -46,9 +47,9 @@ update it to 0.80.** The plain fastText LID (90%-only rule) scores accuracy
 | literal sentiment | 0.562 |
 | intended sentiment | 0.515 |
 
-The same card has the ensemble vs gold (Cohen's κ, 297): sarcastic 0.314
-(blind 33: 0.574), language 0.192, literal sentiment 0.560, intended
-sentiment 0.578 (card → `agreement.gold_vs_ensemble_cohen_kappa`).
+The v5 ensemble labels vs gold (Cohen's κ, all 300; query on the v5
+`aggregates`): sarcastic 0.305, language 0.191, literal sentiment 0.560,
+intended sentiment 0.577.
 
 ## 2. Pipeline stage counts for v5 (2026-11-29)
 
@@ -79,24 +80,27 @@ For comparison: the v3 annotation (same posts, old prompt) took 30.4 h (HANDOFF 
 | items | 15,000 (Aug–Sep) | 21,000 (Jun–Nov) | 5,000 | 21,000 (same posts as v3) |
 | sarcastic | 1,601 (10.7%) | 4,011 (19.1%) | 1,104 (22.1%) | 4,635 (22.1%) |
 | Fleiss' κ (sarcasm, 3 annotators) | 0.376 | 0.404 | 0.259 | 0.260 |
-| κ vs gold, sarcasm (297) | 0.27 [0.14, 0.40] | 0.20 [0.09, 0.32] | 0.31 [0.20, 0.44] | 0.31 [0.20, 0.44] |
-| precision / recall vs gold | 0.26 / 0.62 | 0.21 / 0.62 | 0.27 / 0.81 | 0.27 / 0.81 |
+| κ vs gold, sarcasm (all 300) | 0.28 [0.13, 0.41] | 0.20 [0.09, 0.31] | 0.31 [0.19, 0.42] | 0.31 [0.19, 0.42] |
+| flagged / precision / recall vs gold | 62 / 0.26 / 0.62 | 80 / 0.20 / 0.62 | 80 / 0.26 / 0.81 | 80 / 0.26 / 0.81 |
 | language label (shipped `labels.language`) κ vs gold | 0.51 | 0.37 | 0.19 | 0.19 |
-| recommended language label | rule-based `aux.lid.language_rule`, κ 0.80 (§1), for every version | ← | ← | ← |
+| recommended language label | rule-based `aux.lid.language_rule`, κ 0.79 (§1), for every version | ← | ← | ← |
 
 Sources: each version's card (`readiness.sarcastic_positives`,
 `agreement.labels.sarcastic.fleiss_kappa`); κ / precision / recall vs gold
 and the language κ from the gold vs each version's `aggregates` (bootstrap
 95% CIs, 2,000 resamples, seed 13; rules). **Key paired comparison:** the
 guideline prompt vs the old prompt, same models and posts, Δκ **+0.11
-[+0.01, +0.21]** (UYAM_LATEST, gold table). Stricter vote rules over the v5
-votes: the pre-named unanimous rule κ 0.38 vs majority 0.31, Δ +0.06 [−0.12,
-+0.25], not adopted (rules; UYAM_LATEST §9).
+[+0.01, +0.21]**. Guideline vs v1: +0.03 [−0.09, +0.16]; v1 vs v3: +0.08
+[−0.05, +0.21] (UYAM_LATEST, gold table). Stricter vote rules over the v5
+votes: the pre-named unanimous rule κ 0.37 [0.17, 0.54] (22 flagged) vs
+majority 0.31, Δ +0.06 [−0.12, +0.22], not adopted (rules; UYAM_LATEST §9).
 
 ## 4. False-positive examples for the defense (2026-11-29)
 
-Gold posts the v5 label calls sarcastic but Gio labeled not sarcastic: **57**.
-Gio tagged all 57 (`data/fp_tags.json`, local; counts in UYAM_LATEST §9):
+Gold posts the v5 label calls sarcastic but Gio labeled not sarcastic: **59**
+on all 300 items (57 on the earlier 297-item basis). Gio tagged those 57
+(`data/fp_tags.json`, local; counts in UYAM_LATEST §9); the 2 extra are
+untagged so far:
 - H10 literal complaint or insult: 24
 - "direct" statement: 19
 - H4 joke: 5
@@ -104,7 +108,7 @@ Gio tagged all 57 (`data/fp_tags.json`, local; counts in UYAM_LATEST §9):
 - D1 over-applied: 4
 - H14 situational irony, H9, H11, doubt: 1 each
 
-29 of the 57 reply to an unseen image or video. Votes are given as **(qwen3,
+31 of the 59 reply to an unseen image or video. Votes are given as **(qwen3,
 SEA-LION, Llama-SEA-LION)**. Examples are **paraphrased and generalized** so
 no post can be searched; the names of people and groups are removed.
 
@@ -150,10 +154,10 @@ no post can be searched; the names of people and groups are removed.
 
 **Why the models over-call** (from the tags and votes): they treat
 negativity, exaggeration, laughter or a question as a sarcasm cue, and
-invent a "says vs means" gap the text doesn't have. Across the 57,
+invent a "says vs means" gap the text doesn't have. Across the 57 tagged,
 SEA-LION said sarcastic on 55, qwen3 on 51 and Llama-SEA-LION on 19. Gio's
-raw agreement with each model on all 297 gold posts: Llama-SEA-LION 0.89,
-qwen3 0.72, SEA-LION 0.59.
+raw agreement with each model on all 300 gold posts: Llama-SEA-LION 0.88,
+qwen3 0.72, SEA-LION 0.58.
 
 ## 5. Collection and ethics facts (2026-11-29)
 
@@ -180,25 +184,23 @@ qwen3 0.72, SEA-LION 0.59.
   PC only by Tailscale direct transfer. It is never on GitHub. **No dataset
   release** until the labels are validated and the manuscript is revised
   (RULES §5.11).
-- **Gold annotation:** one human annotator (Gio), 300 posts. 264 of 297
-  first passes were made with a Claude (guideline-based) suggestion visible,
-  so the gold text was processed by Claude; 33 are blind.
+- **Gold annotation:** one human annotator (Gio), 300 posts labeled under
+  the written guideline (`docs/GUIDELINE.md`).
 - **Retention and deletion policy:** *not yet decided.* It is needed for the
   ethics text.
 
-## 6. Open questions for tsis (2026-11-29)
+## 6. Open questions for tsis (2026-11-30)
 
 1. Update the language-rule κ in the manuscript from 0.84 (111 items) to
-   **0.80 (297)**, and say Tagalog is the weak class (21/43).
+   **0.79 (all 300)**, and say Tagalog is the weak class (21/44).
 2. The filter table: six reasons (74,619) plus the `phatic` seventh (1,417).
    Should the manuscript list phatic as a seventh filter?
 3. Which language label goes in per-language results: the rule-based one
    (recommended), or the shipped LLM `labels.language` (κ 0.19 on v5)?
-4. Gold reporting: the primary κ on all 297 (Claude-assisted first passes
-   count as Gio's labels), with the blind 33 as a sensitivity check. Is this
-   the framing the manuscript uses?
+4. Gold reporting: every figure on all 300 items (this file and
+   UYAM_LATEST); the cards' older 297-item values are superseded.
 5. The retention/deletion policy and the API status line for the ethics
    section: Gio to decide.
 6. Exploratory and next-semester only: the confidence-floor rule (+0.04
-   [+0.01, +0.07]) and a Llama-anchored rule (κ 0.42). Are they mentioned
+   [+0.01, +0.07]) and a Llama-anchored rule (κ 0.40). Are they mentioned
    as future work, or left out?

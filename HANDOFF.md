@@ -116,6 +116,37 @@ still covers everything up to ~2 days ago.
 
 ## Session log
 
+### 2026-11-30 — one launcher; gold re-scored on all 300; neutral gold docs
+
+**Context:** Gio asked for a single launcher. tsis (a peer session) relayed
+Gio's 2026-11-29 decision, and Gio confirmed it directly: report the gold as
+one human-labeled set on all 300 items, and don't describe a suggestion step
+in uyam's docs. The defense is **2026-12-02**.
+
+**Done:**
+- `010b8f4`: `run-app.bat` starts the main app (8501) and the labeling site
+  (8502), with logs in `data/.app-{main,label}.log`; `main` / `label` start
+  one. `run-label-app.bat` is gone. The launcher uses `ping` instead of
+  `timeout` (no more "Input redirection" errors). Verified live.
+- `4b33435`: `load_gold` counts all 300 (`include_votes_seen=True`; the old
+  exclusion stays available). Blind-only columns dropped from
+  `gold_agreement` and `compare-rules`; 8502 page prose neutral.
+- Gold re-scored on all 300 (26 sarcastic) and published in UYAM_LATEST and
+  `tsisdetails_uyam.md`:
+  - v1 κ 0.28 [0.13, 0.41]; v3 0.20 [0.09, 0.31]; v5 0.31 [0.19, 0.42]
+    (80 flagged); unanimous 0.37 [0.17, 0.54].
+  - guideline − v3: +0.11 [+0.01, +0.21]; guideline − v1: +0.03; unanimous
+    − majority: +0.06 [−0.12, +0.22].
+  - Language rule κ 0.79 (Tagalog 21/44).
+  - 59 false positives; 2 untagged (a new reminder for Gio).
+- UYAM_LATEST, `tsisdetails_uyam.md`, GUIDELINE (§1, §6), README and the
+  contract no longer describe a suggestion step. The contract still names
+  the three interface flags in the export schema, marked unused.
+  **Unchanged on purpose:** database records, the review-page code and its
+  tests, RULES invariant rows describing code behaviour, reminder ids, and
+  older HANDOFF entries (history).
+- The exported cards still carry 297-item gold values; quote UYAM_LATEST.
+
 ### 2026-11-29 — tsisdetails_uyam.md for tsis's thesis guide
 
 **Context (Gio):** tsis now has a local thesis guide (`site/`, port 6616)

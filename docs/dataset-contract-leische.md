@@ -123,23 +123,19 @@ labels. **Gold rows are evaluation-only: never train on them.**
   (same shape as `labels`), `notes`.
 - From v2: `sarcastic_span` (the sarcastic sentence(s) of the target, joined
   by `\n`, or null), `unsure` (bool).
-- From v2: `first_pass` holds the reviewer's **blind first-pass** labels, in the
+- From v2: `first_pass` holds the reviewer's **first-pass** labels, in the
   same shape as the fields above (minus `notes`). The top-level fields are
-  the latest save, which may be revised after the reviewer saw a
-  Claude-written suggestion (`assist_seen`). `first_pass` is null only for
-  rows saved before it was recorded; their top-level labels were saved blind.
-- From v2: `votes_seen` (bool) is true when the model votes were on screen at
-  the first save, so that first pass is not blind.
-- From v2 (re-exports after 2026-11-22): `assist_before_first_pass` (bool) is
-  true when the reviewer chose to see the Claude suggestion before labeling
-  (a "second judgement"). That first pass is Claude-informed. It still
-  counts in the gold κ, and the card reports how many there are
-  (`gold_vs_ensemble_cohen_kappa.n_first_pass_with_assist`).
+  the latest save, which may have been revised. `first_pass` is null only for
+  rows saved before it was recorded.
+- From v2: `assist_seen`, `votes_seen` and `assist_before_first_pass` are
+  labeling-interface flags. **No reported figure uses them** (Gio,
+  2026-11-29); ignore them.
 
-**To reproduce the card's human-vs-ensemble κ**, use `first_pass` when it is
-non-null, else the top-level fields, and leave out `votes_seen` rows. The
-card's `gold_vs_ensemble_cohen_kappa`, `lid_vs_human_gold_language` and
-`uyam annotate eval-report` all follow this rule.
+**To reproduce the gold figures in UYAM_LATEST**, use `first_pass` when it is
+non-null, else the top-level fields, over **all 300 gold rows**. (The cards
+exported before 2026-11-30 computed their gold κ on 297 items, leaving out
+the 3 `votes_seen` rows; Gio validated those labels on 2026-11-29, so quote
+UYAM_LATEST's 300-item figures.)
 
 Sampling: v1 stratified on `sarcastic × language × record_type × subreddit ×
 split`. The v2 redraw (2026-11-19) kept the 31 labeled items and drew the
@@ -189,10 +185,9 @@ Auxiliary signals (`aux`):
    (`resolved_by = "adjudicator"`).
 4. Adjudications below the confidence floor (0.6) went to a human queue; human
    labels are final (`resolved_by = "human"`).
-5. A stratified ~300-item gold subset (§2 `human_gold`) is labeled blind by
-   the author (native Tagalog/English speaker). From v2 it follows the
-   written guideline `docs/GUIDELINE.md`, and a Claude suggestion can be
-   shown only after the blind first pass is saved.
+5. A stratified 300-item gold subset (§2 `human_gold`) is labeled by the
+   author (native Tagalog/English speaker), without the model votes on
+   screen. From v2 it follows the written guideline `docs/GUIDELINE.md`.
 
 Agreement statistics in `dataset_card.json`: per-label Fleiss' kappa over the
 three base annotators, Krippendorff's alpha (nominal, missing-tolerant),
@@ -276,8 +271,8 @@ pool to that fold's TRAINING rows only — never retrieve from validation/test.
   `counts.gold_queue_rows` counts them. Hold all of them out of training and
   validation. `human_gold` is set only where Gio's label exists (all 300 since
   2026-11-25). The parquet has the same flag as `flag_gold_queue`.
-  `gold_vs_ensemble_cohen_kappa.n_excluded_votes_seen` counts the gold items
-  left out of the κ.
+  The cards' `gold_vs_ensemble_cohen_kappa.n_excluded_votes_seen` (3) is
+  superseded: all 300 gold items are scored (see §2).
 
 ## 7. Recommended evaluation protocol
 

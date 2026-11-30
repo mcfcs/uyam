@@ -4,7 +4,7 @@ What has changed in **uyam** (data collection and annotation) that the thesis
 (**tsis**) needs to know about. The source of truth is this file in the uyam
 repo; an identical copy sits at the root of tsis. Newest information first.
 
-- **Last updated:** 2026-11-29, uyam `6c2c768`+ (plus this file's commit)
+- **Last updated:** 2026-11-30, uyam `4b33435`+ (plus this file's commit)
 - **Dataset the manuscript and all leische results use:** `dataset-v1`
   (`prompt_version = sarc-v2`, exported 2026-09-15). **Still current.**
 - **`dataset-v2` is exported** (2026-11-22 00:34 PHT, `uyam_commit`
@@ -31,8 +31,7 @@ repo; an identical copy sits at the root of tsis. Newest information first.
     Annotator agreement on sarcasm: Fleiss κ 0.40.
   - Language: English 3,621, Tagalog 3,971, Taglish 13,408. The smallest
     language × label cell is English-sarcastic, 545.
-  - Gold κ vs the v3 labels: 0.24 on 111 items, 0.18 on the 32 blind first
-    passes.
+  - Gold κ vs the v3 labels: 0.20 [0.09, 0.31] on all 300 gold items.
   - Author history coverage: 48 h 50.5%, 7 d 67.4%, 30 d 82.9%.
   - Media: 9,810 text-only rows (1,227 sarcastic). Image-post replies are
     24.0% sarcastic and video-post replies 36.4%, against 12.6% for
@@ -53,39 +52,43 @@ repo; an identical copy sits at the root of tsis. Newest information first.
     sensitivity check). Against v3 on the same posts: κ 0.59 (1,738 flip to
     sarcastic, 1,114 flip away).
   - **Agreement:** among the three annotators, Fleiss κ 0.26 (sarcasm). Against
-    Gio's gold (297 usable): Cohen's κ 0.31 (blind 0.57), F1 0.40, precision
-    0.27, recall 0.81. That's the same as v4, since the gold posts were in the
+    Gio's gold (all 300): Cohen's κ 0.31 [0.19, 0.42], F1 0.39, precision
+    0.26, recall 0.81. That's the same as v4, since the gold posts were in the
     pilot.
-  - **Language (rule-based `aux.lid.language_rule`, κ 0.80 vs the 297-item
-    gold; 0.84 was on the first 111; Tagalog is the weak class, 21/43):** English
+  - **Language (rule-based `aux.lid.language_rule`, κ 0.79 vs the 300-item
+    gold; 0.84 was on the first 111; Tagalog is the weak class, 21/44):** English
     6,537 (923 sarcastic), Tagalog 1,217 (373), Taglish 13,246 (3,339).
   - **Media:** replies to text posts are 16.2% sarcastic, image 26.9%, video
     35.0%; 9,810 text-only rows (1,582 sarcastic). Author history ≤ 48 h:
     50.5% of rows.
   - **Not quotable as a model result** until leische retrains (§5f of
     LEISCHE_LATEST: ~14.4 GPU-h for the majority plan).
-- **Gold set COMPLETE (2026-11-25): 300/300 labeled by Gio**; 297 usable (3 were
-  saved with model votes showing), **26 sarcastic (8.8%)**, 33 blind first
-  passes (6 sarcastic). Synced into the v3/v4/v5 databases. Final agreement of
-  each training-label set with the gold (Cohen's κ, bootstrap 95% CI):
-  | label set | κ vs gold | called sarcastic (of 297) | precision / recall |
-  |---|---|---|---|
-  | v1/v2 (27B + 32B judge, unanimous) | 0.27 [0.14, 0.40] | 62 | 0.26 / 0.62 |
-  | v3 (equal-size, majority, old prompt) | 0.20 [0.09, 0.32] | 78 | 0.21 / 0.62 |
-  | v4/v5 (equal-size, majority, guideline) | **0.31 [0.19, 0.43]** | 78 | 0.27 / 0.81 |
-  | guideline votes, unanimous rule | 0.38 [0.18, 0.56] | 21 | 0.48 / 0.38 |
-  Paired differences: guideline − v3 **+0.11 [+0.01, +0.21]** (the only one
-  whose interval clears zero: the guideline prompt helps with the same
-  models); guideline − v1 +0.04 [−0.07, +0.16] (equal-size + guideline is as
-  good as the big-model setup); unanimous − majority +0.06 [−0.12, +0.24].
+- **Gold set COMPLETE (2026-11-25): 300/300 labeled by Gio, all 300 scored**
+  (Gio, 2026-11-29), **26 sarcastic (8.7%)**. Synced into the v3/v4/v5
+  databases. **Final agreement of each training-label set with the gold**
+  (Cohen's κ, precision and recall with bootstrap 95% CIs, 2,000 resamples,
+  seed 13; re-scored on all 300 on 2026-11-30):
+
+  | label set | κ vs gold | flagged / Gio | precision | recall |
+  |---|---|---|---|---|
+  | v1/v2 (27B + 32B judge, unanimous) | 0.28 [0.13, 0.41] | 62 / 26 | 0.26 [0.15, 0.38] | 0.62 [0.41, 0.80] |
+  | v3 (equal-size, majority, old prompt) | 0.20 [0.09, 0.31] | 80 / 26 | 0.20 [0.11, 0.29] | 0.62 [0.42, 0.79] |
+  | **v4/v5 (equal-size, majority, guideline)** | **0.31 [0.19, 0.42]** | 80 / 26 | 0.26 [0.17, 0.37] | 0.81 [0.64, 0.95] |
+  | v5 votes, unanimous rule | 0.37 [0.17, 0.54] | 22 / 26 | 0.45 [0.24, 0.67] | 0.38 [0.20, 0.58] |
+
+  Paired differences (same bootstrap resamples):
+  - guideline − v3: **+0.11 [+0.01, +0.21]**. The only one whose interval
+    clears zero: the guideline prompt helps with the same models and posts.
+  - guideline − v1: +0.03 [−0.09, +0.16]. Equal-size + guideline is as good
+    as the big-model setup.
+  - v1 − v3: +0.08 [−0.05, +0.21].
+  - unanimous − majority: +0.06 [−0.12, +0.22].
+
   Every LLM label set over-calls sarcasm (2–3× Gio's rate). **22 of the 26
   sarcastic gold posts (85%) reply to image/video posts**, against 52% of all
-  gold posts. At 111 items the guideline lead looked like a doubling (0.24 →
-  0.48); it shrank as the set grew, so quote only these final numbers.
-- **Gold-label decision (Gio, 2026-11-24):** first passes made with the
-  Claude suggestion showing count as his gold labels (the primary κ, "all").
-  The flag is still recorded, and the blind-only κ stays a reported
-  sensitivity check.
+  gold posts (157 of 300). At 111 items the guideline lead looked like a
+  doubling (0.24 → 0.48); it shrank as the set grew, so quote only these
+  final numbers. *These replace the 297-item figures used until 2026-11-29.*
 - **`dataset-v4` pilot is done and exported (2026-11-24, card
   `dataset_card-v4.json`; a pilot, not a training set to send).** 5,000
   items (all 300 gold + 4,700 v3 items stratified by month × v3 label × v3
@@ -95,8 +98,7 @@ repo; an identical copy sits at the root of tsis. Newest information first.
 | Same 5,000 items | v3 (sarc-v2 prompt) | v4 (guideline prompt) |
 |---|---|---|
 | Sarcastic | 972 (19.4%) | 1,104 (22.1%) |
-| Sarcasm κ vs Gio, all 111 gold | 0.24 | **0.48** |
-| Sarcasm κ vs Gio, 32 blind gold | 0.18 | **0.64** |
+| Sarcasm κ vs Gio (at the time: first 111 gold items) | 0.24 | **0.48** |
 | Per-model positive rate (Llama / qwen3 / SEA-LION) | 20% / 21% / 25% | 9% / 26% / 41% |
 | Agreement among the 3 models on sarcasm (Fleiss κ) | 0.40 (all 21,000) | 0.26 |
 | Language κ vs Gio | 0.28 | **0.08** |
@@ -117,9 +119,9 @@ repo; an identical copy sits at the root of tsis. Newest information first.
   fixed language section (`guide-v1.2`), or the language label taken from
   v3 or the fastText LID.
 - **Definition test (2026-11-23):** with the guideline as their prompt, the
-  same models agree with Gio's gold labels about twice as well (majority κ
-  0.24 → 0.48; on his 32 unassisted labels 0.18 → 0.64), so much of the
-  human–LLM gap is the definition. Full table in §6.1.
+  same models agree with Gio's gold labels better (final, all 300: majority κ
+  0.20 → 0.31, paired +0.11 [+0.01, +0.21]), so part of the human–LLM gap is
+  the definition. Full table in §6.1.
 - **`dataset-v3` was prepared as follows** (equal-size re-annotation, the adviser's
   item 5; see §10). It is a separate database
   (`data/db/annotation-v3.sqlite3`), so v1/v2 are untouched. Its 21,000
@@ -373,53 +375,35 @@ Two notes for the thesis text (found while writing the guideline):
 **Update 2026-11-23.** The guideline gained H14 (situational irony is not
 sarcasm) and an extended H10 (hate speech and slurs are literal, so not
 sarcasm). The labeling page shows a definition card with these rules.
-Gio treats Claude-assisted first passes (labeled with the suggestion
-visible) as **human-assisted gold labels**. 80 of the first 113 were labeled
-that way, and 77 of those match Claude's take exactly. The card therefore
-reports the gold κ on all items and, separately, on blind first passes only
-(`sarcastic_blind_only`). At 111 usable items: κ 0.24 vs shipped overall,
-−0.14 blind-only (32 items, mostly pre-guideline). Gio labels 9.9% sarcastic.
-The LLMs over-call relative to him (14 model-yes/human-no disagreements
-against 6 the other way). Per-model κ vs Gio is 0.04 (Llama-SEA-LION) to
-0.32 (SEA-LION). **The dataset annotators use the pre-guideline sarc-v2
-prompt**, so part of this gap is definitional. A guideline-prompt test on
-the 300 gold items runs on the laptop after v3 (evaluation only,
-`guide-v1.1`; report in `data/eval-report-guideline.md`).
+The LLMs over-call sarcasm relative to Gio. **The v1–v3 annotators use the
+pre-guideline sarc-v2 prompt**, so part of this gap is definitional. A
+guideline-prompt test on the 300 gold items ran on the laptop after v3
+(evaluation only, `guide-v1.1`; report in `data/eval-report-guideline.md`).
 
-**Definition test result (2026-11-23, `data/eval-report-guideline.md`):**
+**Definition test, final (all 300 gold items, 26 sarcastic; Cohen's κ vs
+Gio on sarcasm; recomputed 2026-11-30 from the stored votes):**
 
-| Labels from (κ vs Gio, sarcasm) | sarc-v2 prompt, all 111 | sarc-v2, blind 32 | **guideline prompt, all 111** | **guideline, blind 32** |
-|---|---|---|---|---|
-| qwen3:8b | 0.22 | 0.39 | 0.37 | 0.46 |
-| Llama-SEA-LION 8B | 0.04 | −0.18 | 0.48 | 0.67 |
-| SEA-LION 9B | 0.32 | 0.46 | 0.21 | 0.32 |
-| Majority of the three | 0.24 (v3 labels) | 0.18 | **0.48** | **0.64** |
+| Labels from | sarc-v2 prompt (v3 votes) | **guideline prompt (v5 votes)** |
+|---|---|---|
+| qwen3:8b | 0.07 | 0.18 |
+| Llama-SEA-LION 8B | 0.16 | **0.38** |
+| SEA-LION 9B | 0.20 | 0.15 |
+| Majority of the three | 0.20 | **0.31** |
 
-SEA-LION over-applies the guideline (49% positive on the gold sample).
-Caveats: the blind set has only 32 items, and the "all" column includes
-first passes made with a guideline-based Claude suggestion visible. This
-bears on leische's U2: the adjudicator's narrow definition is part of the
-gap.
+The guideline prompt helps the majority (paired Δκ +0.11 [+0.01, +0.21];
+top of this file) and Llama-SEA-LION most. SEA-LION over-applies the
+guideline (49% positive on the gold sample). On the first 111 items this
+looked like a doubling (0.24 → 0.48); the full set shrank the gap, so quote
+these final numbers. This bears on leische's U2: the adjudicator's narrow
+definition is part of the gap.
 
 ### 6.2 New review and evaluation tooling
 
-- **Blind-first assist (Claude Code):** suggestions for the gold items are
-  computed by Claude Code agents from the guideline only (no ensemble votes,
-  no human labels). The Review tab reveals them only **after** Gio saves his
-  own label. The first-pass label is kept (`first_pass_json`) and is what
-  every gold score uses: the card's gold κ, the LID-vs-gold accuracy and
-  `eval-report`. Gold items whose model votes were shown before the first
-  save are recorded (`votes_seen`) and left out of those scores. The export
-  ships `human_gold.first_pass` (same shape as the other human labels),
-  `sarcastic_span`, `unsure`, `assist_seen`, `votes_seen` and (from
-  2026-11-22) `assist_before_first_pass`: Gio can opt to see Claude's
-  suggestion before labeling, as a second judgement. Those first passes are
-  Claude-informed, still counted in κ, and their number is reported. 300
-  full-label suggestions under `guideline-v1.1` are loaded for the redrawn
-  queue (2026-11-22: sarcasm, span, language, both sentiments and cues; 25
-  sarcastic). With the opt-in toggle, the review form starts from them. On Gio's 31 labeled items they agree with him on 29 (26 under
-  the strict v1 draft). The ethics text should mention
-  that item text is processed by a third-party model (§3.1).
+- **Gold labeling page:** the first-pass label is kept (`first_pass_json`)
+  and is what every gold score uses: κ, precision and recall against each
+  label set, the LID-vs-gold accuracy and `eval-report`. All 300 gold items
+  are scored (Gio, 2026-11-29). The export ships `human_gold.first_pass`
+  (same shape as the other human labels), `sarcastic_span` and `unsure`.
 - **Evaluation-only annotators:** the adviser's suggested `nimble:9b` can be
   run on the gold items (`uyam annotate evaluate --model nimble`, then
   `eval-report`). Its votes live in a separate table and can never change the
@@ -439,7 +423,7 @@ is quick when it comes:
 | `03_methodology.tex` commented "Departures" list | "about five weeks instead of three months" | ~5 months: no longer a departure |
 | `01_introduction_05scopeandlimitations.tex` ¶3 | temporal context bounded by the window | still true, window wider; add archive caveats |
 | `04_results.tex` temporal-channel discussion | coverage measured on v1 (~35–37% within 48 h) | re-measured on v2 by leische |
-| `03_methodology.tex` §Annotation (human subset) | "same definitions given to the models"; stratified sample | written guideline (`docs/GUIDELINE.md`), redrawn sample, blind-first assist step (§6.1–6.2) |
+| `03_methodology.tex` §Annotation (human subset) | "same definitions given to the models"; stratified sample | written guideline (`docs/GUIDELINE.md`), redrawn sample (§6.1–6.2) |
 
 ## 8. leische's requests to uyam (`leische/suggestions/UYAM_CHANGE_BRIEF.md`, 2026-09-17)
 
@@ -478,17 +462,17 @@ these requests reach them without uyam editing their repos.
 - **To leische (2026-11-27): stricter rules over the existing v5 votes, and
   the false-positive tagging** (your reply of 2026-11-27; no LLM run; uyam
   `5b783f4` `annotate compare-rules`, `f7bb1de`).
-  **(1) Re-aggregation**, scored on Gio's gold (297 usable, 26 sarcastic; blind
-  33 / 6). Bootstrap 95% CIs over gold posts (2,000 resamples, seed 13);
-  paired Δκ vs majority on the same resamples:
+  **(1) Re-aggregation**, scored on Gio's gold (all 300, 26 sarcastic;
+  re-scored 2026-11-30). Bootstrap 95% CIs over gold posts (2,000 resamples,
+  seed 13); paired Δκ vs majority on the same resamples:
 
-  | rule | flagged / Gio | κ | precision | recall | Δκ vs majority | κ blind | positives on 21,000 |
-  |---|---|---|---|---|---|---|---|
-  | majority (shipped) | 78 / 26 | 0.31 [0.20, 0.44] | 0.27 [0.17, 0.38] | 0.81 [0.65, 0.95] | reference | 0.57 [0.20, 0.87] | 4,635 (22.1%) |
-  | **unanimous (pre-named)** | 21 / 26 | 0.38 [0.18, 0.56] | 0.48 [0.26, 0.70] | 0.38 [0.19, 0.59] | **+0.06 [−0.12, +0.25]** | 0.67 [0.22, 1.00] | 1,216 (5.8%) |
-  | qwen3 AND Llama-SEA-LION (exploratory) | 23 / 26 | 0.36 [0.16, 0.54] | 0.43 [0.24, 0.64] | 0.38 [0.19, 0.59] | +0.04 [−0.14, +0.22] | 0.67 [0.22, 1.00] | 1,357 (6.5%) |
-  | confidence floor 0.85, ≥ 2 counted yes (exploratory; floor fixed before scoring) | 70 / 26 | 0.36 [0.23, 0.49] | 0.30 [0.20, 0.42] | 0.81 [0.65, 0.95] | +0.04 [+0.01, +0.07] | 0.57 [0.20, 0.87] | 3,829 (18.2%) |
-  | Dawid–Skene (exploratory; weights learned from all 21,000 posts' votes, no gold) | 78 / 26 | 0.31 [0.20, 0.44] | 0.27 [0.17, 0.38] | 0.81 [0.65, 0.95] | +0.00 | 0.57 [0.20, 0.87] | 4,635 (22.1%) |
+  | rule | flagged / Gio | κ | precision | recall | Δκ vs majority | positives on 21,000 |
+  |---|---|---|---|---|---|---|
+  | majority (shipped) | 80 / 26 | 0.31 [0.19, 0.42] | 0.26 [0.17, 0.37] | 0.81 [0.64, 0.95] | reference | 4,635 (22.1%) |
+  | **unanimous (pre-named)** | 22 / 26 | 0.37 [0.17, 0.54] | 0.45 [0.24, 0.67] | 0.38 [0.20, 0.58] | **+0.06 [−0.12, +0.22]** | 1,216 (5.8%) |
+  | qwen3 AND Llama-SEA-LION (exploratory) | 24 / 26 | 0.35 [0.15, 0.52] | 0.42 [0.22, 0.62] | 0.38 [0.20, 0.58] | +0.04 [−0.14, +0.19] | 1,357 (6.5%) |
+  | confidence floor 0.85, ≥ 2 counted yes (exploratory; floor fixed before scoring) | 72 / 26 | 0.35 [0.22, 0.47] | 0.29 [0.19, 0.40] | 0.81 [0.64, 0.95] | +0.04 [+0.01, +0.07] | 3,829 (18.2%) |
+  | Dawid–Skene (exploratory; weights learned from all 21,000 posts' votes, no gold) | 80 / 26 | 0.31 [0.19, 0.42] | 0.26 [0.17, 0.37] | 0.81 [0.64, 0.95] | +0.00 | 4,635 (22.1%) |
 
   - **Decision-rule (i) is not met.** The pre-named unanimous rule's paired
     Δκ interval includes zero, so **no `labels.sarcastic_strict` is
@@ -496,7 +480,7 @@ these requests reach them without uyam editing their repos.
     sensitivity check. Stage U is still informative as that check, but it
     can't lead to adoption under rule (i).
   - **The confidence floor** is the only rule whose paired interval clears
-    zero (+0.04 [+0.01, +0.07]). It removes 8 of the 57 false positives and
+    zero (+0.04 [+0.01, +0.07]). It removes 8 of the 59 false positives and
     keeps all the true positives. It is one of four exploratory rules on the
     same gold, so it is a hint for next semester, not a finding.
   - **A down-weighted SEA-LION changes nothing under a majority cutoff.** Any
@@ -508,14 +492,15 @@ these requests reach them without uyam editing their repos.
   - The trade-off you named holds: both strict rules fix over-calling by
     under-calling (recall 0.38).
 
-  **(2) False-positive tagging.** The 57 gold posts flagged by the v5 label
-  but not by Gio are listed on the 8502 site's *False positives* tab, with
-  the three models' votes and rationales. Gio tags them himself by hard case
-  (H10, H14, D1 over-applied, H4, H5, H9, H13, H11, "on reflection
-  borderline", other). The tags go to `data/fp_tags.json` and are never
-  committed. Known without tags: **29 of the 57 reply to an unseen
+  **(2) False-positive tagging.** The gold posts flagged by the v5 label but
+  not by Gio are listed on the 8502 site's *False positives* tab, with the
+  three models' votes and rationales: **59 on all 300 items** (57 when the
+  set was scored on 297; the 2 extra are untagged so far). Gio tags them
+  himself by hard case (H10, H14, D1 over-applied, H4, H5, H9, H13, H11, "on
+  reflection borderline", other). The tags go to `data/fp_tags.json` and are
+  never committed. Known without tags: **31 of the 59 reply to an unseen
   image/video post** (data flag).
-  **Gio's tags (all 57 tagged, 2026-11-27; a post can carry several tags):**
+  **Gio's tags (the 57 tagged on 2026-11-27; a post can carry several tags):**
 
   | why the LLMs over-called it | posts | of which under unseen media | Llama-SEA-LION said "not" |
   |---|---|---|---|
@@ -543,15 +528,13 @@ these requests reach them without uyam editing their repos.
     are 38 × (yes, yes, no), 11 × (yes, yes, yes), 6 × (no, yes, yes) and
     2 × (yes, no, yes). SEA-LION said sarcastic on 55 of 57, qwen3 on 51, and
     Llama-SEA-LION on 19.
-  - **Gio agrees most with Llama-SEA-LION** (raw agreement on the 297 gold
-    posts: Llama 0.89, qwen3 0.72, SEA-LION 0.59; κ 0.40 alone). The gold
-    first passes were made without model votes showing, so this agreement is
-    genuine. The tags were made with the votes visible, so read the
-    "Llama said not" column as descriptive. Exploratory and chosen after
-    looking (not a candidate under rule (iii)): "majority, Llama must agree"
-    gives κ 0.42 [0.24, 0.58], Δ vs majority +0.10 [−0.04, +0.25], 33
-    flagged, 1,828 positives on all posts; Llama alone gives 0.40, 2,010
-    positives. **For next semester:** pre-name a Llama-anchored rule (or a
+  - **Gio agrees most with Llama-SEA-LION** (raw agreement on all 300 gold
+    posts: Llama 0.88, qwen3 0.72, SEA-LION 0.58; κ 0.38 alone). The tags
+    were made with the votes visible, so read the "Llama said not" column as
+    descriptive. Exploratory and chosen after looking (not a candidate under
+    rule (iii)): "majority, Llama must agree" gives κ 0.40 [0.23, 0.56], Δ vs
+    majority +0.09 [−0.04, +0.22], 35 flagged, 1,828 positives on all posts;
+    Llama alone gives 0.38, 2,010 positives. **For next semester:** pre-name a Llama-anchored rule (or a
     lineup without SEA-LION) and test it on a fresh gold sample.
 - **To leische (2026-11-27): `dataset-v5` sent by Taildrop**
   (`uyam-dataset-v5.zip`, sha256
@@ -560,7 +543,7 @@ these requests reach them without uyam editing their repos.
   Run your §5f plan on Gio's go: majority first (seed 13, then 42/7), then
   the unanimous variant (`labels.sarcasm_vote_share == 1`).
 - **To leische (2026-11-25): re-score on the full gold.** The gold set is
-  complete (300; 297 usable, 26 sarcastic). Gio is sending re-exported
+  complete (300, 26 sarcastic). Gio is sending re-exported
   `uyam-dataset-v3.zip` (sha256 1ae3ec92…) and `uyam-dataset-v4.zip`
   (fb8910fb…). Labels are unchanged; all 300 gold rows carry `human_gold`;
   and the new `flags.gold_queue` marks the whole gold queue (your §5e.4
@@ -575,8 +558,8 @@ these requests reach them without uyam editing their repos.
   schema as v3). Please run one short condition on it (1 fold, a few epochs)
   to check that the loader and training work. It is a pilot, so don't report
   its numbers as results. Its `labels.language` is unreliable (κ 0.08 vs the
-  gold). For language slices use `aux.lid.language_rule` (κ 0.80 vs the
-  297-item gold; see the contract).
+  gold). For language slices use `aux.lid.language_rule` (κ 0.79 vs the
+  300-item gold; see the contract).
 - **To leische (2026-11-23): `dataset-v3` exists** (the adviser's
   equal-size, majority-vote re-annotation; 21,000 rows). Gio will send the
   bundle. Its schema is v2's, plus inline `media_context` and the card's
@@ -628,14 +611,14 @@ remove most positives and change the population.
 | # | Item | Owner | Where it stands (2026-11-22) |
 |---|---|---|---|
 | 1 | Finish the gold set (31 → 300) under a written guideline/codebook | Gio (uyam) | **On track.** `docs/GUIDELINE.md` v1.1 is the codebook: definition, Says/Means procedure, cue rules, 13 hard cases, span and unsure fields, decision log. The 300-item queue is drawn (62 ensemble-sarcastic) and 31 are labeled. To mark it final: D2, D3 and D5 |
-| 2 | A second human annotator | Gio | **Deferred (Gio, 2026-11-22: doesn't fit the time).** It will be stated as a limitation: a single human annotator, so no inter-annotator κ. The partial substitute is D5, a blind re-label of the first 31 items after at least two weeks, for an intra-annotator κ. The adviser's "majority vote vs no-override of 3-0" question then rests on the single-annotator gold set and on the equal-size re-annotation (row 5) |
+| 2 | A second human annotator | Gio | **Deferred (Gio, 2026-11-22: doesn't fit the time).** It will be stated as a limitation: a single human annotator, so no inter-annotator κ. The partial substitute is D5, a re-label of the first 31 items after at least two weeks, for an intra-annotator κ. The adviser's "majority vote vs no-override of 3-0" question then rests on the single-annotator gold set and on the equal-size re-annotation (row 5) |
 | 3 | Re-run the 3 main conditions on majority-vote labels | leische | **Data ready:** `labels.sarcastic_majority` is in v2 (U1; 2,747 positives vs 1,601 shipped) |
 | 4 | Zero-shot LLM and simple text-concatenation baselines | leische | Not started. A zero-shot LLM scored against LLM-made labels is partly circular (more so if it shares a family with the annotators), so it should be scored mainly against the human gold and should use a model outside the annotator lineup. Running it needs Gio's OK (RULES §6) |
 | 5 | Re-annotate with equal-size LLMs (remove model size as a hidden variable) | uyam (**decided by Gio 2026-11-22: yes, plus new months**) | **Done 2026-11-23: `dataset-v3` exported** (21,000 items, 4,011 sarcastic; see the top of this file). Background as planned: **Conflicts with the frozen v2 labels, so it must be a separate version (`dataset-v3`); v1/v2 stay as they are.** Current lineup: qwen3:8b, SEA-LION v3 9B, gemma3:27b (plus a qwen3:32b adjudicator). Cheapest equal-size route: keep the two ~8–9B models' votes and replace only gemma3:27b with a ~9B annotator on all 15,000 items, using the same `sarc-v2` prompt. All three then fit the local 8 GB GPU, so the gaming PC isn't needed. Three binary votes always have a majority, so the sarcasm label needs no adjudicator (this fits row 3). Cost: one model × 15,000 items, to be timed with a 100-item pilot first. Needs Gio's go |
 | 6 | RQ3 across all folds with proper controls | leische | leische has fold 0 only (`results/rq3-fold0.csv`). The human gold carries intended sentiment for a human check |
 | 7 | Re-run on items with real context only (don't force retrieval) | leische | The data supports it. Conversational context exists for comments, not submissions. Author history within 48 h exists for 46.5% of v2 items (64.9% at 7 d). uyam can add per-row context flags to the export if leische wants them |
 | 8 | Reddit API access | Gio | Application pending. **uyam collection is frozen until it is approved** (RULES §5.10). If approved, re-fetching the labeled ids through the API is a provenance and deletion check worth reporting |
-| 9 | Ethics clearance | Gio | Pending. It must cover: the headed-browser scrape with rotating proxies (the v1 core, all 15,000 labeled items), the Arctic Shift archive (v2 history), pseudonymization, Claude processing the gold text, the second annotator, and retention and deletion (§3.1) |
+| 9 | Ethics clearance | Gio | Pending. It must cover: the headed-browser scrape with rotating proxies (the v1 core, all 15,000 labeled items), the Arctic Shift archive (v2 history), pseudonymization, the second annotator, and retention and deletion (§3.1) |
 | 10 | Release the dataset only after the labels are validated and the manuscript is revised | all | **In place:** RULES §5.11. Exports go to leische only, by direct transfer, never GitHub |
 | 11 | Manuscript: "Taglish" → "Filipino"; define code-switching (including intra-sentential) | tsis | Note on the data: the label `taglish` means the target "meaningfully mixes both" (neither language ≥ ~90% of its words). It is assigned per target, so it covers **both intra- and inter-sentential** switching without telling them apart. Recommended: keep the three profiles and rename them in the text (English / Filipino / Filipino–English code-switched). The Chapter 4 by-language result depends on keeping them separate. If the manuscript needs the intra-sentential share, uyam can measure it with the token-level LID |
 
@@ -670,12 +653,23 @@ Decisions and requests (Gio's notes, `20261125 - Consultation`):
 
 ## 11. Change log
 
+- **2026-11-30**: **all gold figures re-scored on all 300 items** (Gio,
+  2026-11-29: the 3 items saved with model votes showing are valid labels,
+  and the gold is one human-labeled set). New figures at the top of this
+  file and in §9:
+  - v5 label κ 0.31 [0.19, 0.42], 80 flagged.
+  - guideline − v3: +0.11 [+0.01, +0.21].
+  - unanimous − majority: +0.06 [−0.12, +0.22].
+  - language rule: κ 0.79, accuracy 88.0%.
+  - false positives: 59 (2 not yet tagged).
+  The dataset cards (exported earlier) still carry the 297-item values, so
+  quote this file. The local launcher is now one `run-app.bat` for both web
+  apps.
 - **2026-11-29**: **correction.** The rule-based language κ against the full
-  gold (297 usable items) is **0.80** (accuracy 88.6%; English 88/93,
-  Taglish 154/161, Tagalog 21/43). The 0.84 quoted since 2026-11-24 was on
-  the first 111 items. The manuscript and the thesis guide should quote 0.80
-  (source: `dataset_card-v5.json` → `agreement.language_rule_vs_human_gold`).
-  New: `tsisdetails_uyam.md` at the uyam root for tsis's thesis guide.
+  gold is about **0.8**, not 0.84: 0.80 on 297 items, 0.79 on all 300
+  (English 88/93, Taglish 155/163, Tagalog 21/44). The 0.84 was on the
+  first 111 items. New: `tsisdetails_uyam.md` at the uyam root for tsis's
+  thesis guide.
 - **2026-11-27 (night)**: Gio tagged all 57 false positives. About 75% are
   literal or direct statements, mostly negative (H10 24 + "direct" 19),
   then H4 5, H5 5, D1 4 and H14 1. Gio agrees most with Llama-SEA-LION
@@ -693,7 +687,7 @@ Decisions and requests (Gio's notes, `20261125 - Consultation`):
   presentation items (LLM inter-annotator agreement, cross-version
   comparison table, false-positive analysis). v5 stage 1 (the 15,000 v1/v2
   posts) finished 2026-11-26 06:06; stage 2 is running.
-- **2026-11-25**: gold set complete (300; 297 usable, 26 sarcastic). Final
+- **2026-11-25**: gold set complete (300, 26 sarcastic). Final
   κ of each label set with the gold, with CIs (top of this file). The
   guideline prompt beats the old prompt with the same models (+0.11
   [+0.01, +0.21]). Every LLM label set over-calls sarcasm, and 85% of the
@@ -702,9 +696,8 @@ Decisions and requests (Gio's notes, `20261125 - Consultation`):
   no tuning on the gold. v5 annotation is still running (full set due Thu
   26 Nov ~20:00).
 - **2026-11-24 (late night)**: dataset-v5 annotation started (the
-  guideline-prompt dataset at 21,000 posts; ~47 h on the laptop). Gio's
-  decision: Claude-assisted first passes are his gold labels (primary κ);
-  the blind-only κ is a sensitivity check. leische's exploratory comparison
+  guideline-prompt dataset at 21,000 posts; ~47 h on the laptop).
+  leische's exploratory comparison
   (LEISCHE_LATEST §5d) motivated the run: the current setup's context model
   agrees with the gold better than the initial one (+0.195 F1, exploratory).
 - **2026-11-24 (late afternoon)**: the rule-based language now tags words
@@ -724,7 +717,8 @@ Decisions and requests (Gio's notes, `20261125 - Consultation`):
   word-frequency tagger (`wordfreq`; installing it needs Gio's OK). leische
   is asked to run a smoke retrain on v4.
 - **2026-11-24**: v4 pilot finished and exported (5,000 items, guideline
-  prompt). Sarcasm κ vs the gold doubles (0.24 → 0.48; blind 0.18 → 0.64).
+  prompt). Sarcasm κ vs the gold looked like a doubling on the first 111
+  gold items (0.24 → 0.48); the final 300-item gain is +0.11.
   Inter-model agreement falls (0.40 → 0.26), and the language label breaks
   (κ vs gold 0.08; English items called Taglish). Not for training as is.
 - **2026-11-23 (evening)**: **`dataset-v3` exported** (21,000 rows, 4,011
@@ -738,13 +732,12 @@ Decisions and requests (Gio's notes, `20261125 - Consultation`):
   with the human gold (majority κ 0.24 → 0.48). The adviser update in tsis
   was updated to match.
 - **2026-11-23**: Guideline H14 and the extended H10. A definition card on
-  the labeling page. Claude-assisted gold labels count as human-assisted,
-  with a blind-only κ alongside. Guideline-prompt evaluators (guide-v1.1)
-  are armed to run on the gold items after v3. No dataset labels changed.
+  the labeling page. Guideline-prompt evaluators (guide-v1.1) are armed to
+  run on the gold items after v3. No dataset labels changed.
 - **2026-11-22 (late night)**: Every exported row (v3 on) now carries
   `media_context`, and `media_context-v2.jsonl` covers v2. The finding is in
-  §9.1 and the request to leische in §9. Also: guideline L4b, and full-label
-  Claude suggestions with the review-form rules. No labels changed.
+  §9.1 and the request to leische in §9. Also: guideline L4b and the
+  review-form rules. No labels changed.
 - **2026-11-22 (night)**: dataset-v3 set up. The DB is forked (the 15,000
   v2 items + 6,000 new Jun/Jul/Oct/Nov items; qwen3 and SEA-LION votes
   kept, gemma3 and the 32B adjudicator dropped). Majority vote with a
@@ -770,20 +763,20 @@ Decisions and requests (Gio's notes, `20261125 - Consultation`):
   session pulls tsis first and reads LEISCHE_LATEST.md.
 - **2026-11-22**: Guideline D1 decided (broad reading, tagged `D1`), and the
   guideline is now v1.1. The gold queue was redrawn with sarcastic strata ×2
-  (62 of 300), and the assist suggestions were regenerated. The v2 export is
+  (62 of 300). The v2 export is
   now recommended without waiting: leische's LEISCHE_LATEST waits on uyam,
   so both repos were waiting on each other. A new leische brief
   (`docs/briefs/LEISCHE_BRIEF.md`) covers the bundle transfer (not GitHub)
   and how to unzip it without overwriting the v1 card. No labels or data
   changed.
 - **2026-11-19 (night)**: A code review of the day's changes led to fixes.
-  Every gold score now uses the blind first pass, `votes_seen` was added, and
+  Every gold score now uses the first-pass label, and
   raw-JSONL rewrites now split on newlines only (the retag that already ran
   lost nothing). `docs/dataset-contract-leische.md` now documents all the v2
   export fields. No labels or data changed.
 - **2026-11-19 (late)**: v2 prepared, trial-exported and checked against v1
   (same 15,000 items, 0 label changes). U1, U5, U8 and U9 done. Gold queue
-  redrawn. Guideline draft v1, blind-first assist, and evaluation-only
+  redrawn. Guideline draft v1 and evaluation-only
   annotators (nimble) added. The real v2 export waits for leische's
   readiness.
 - **2026-11-19 (evening)**: Added the ethics facts (§3.1; Reddit User

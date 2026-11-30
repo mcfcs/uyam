@@ -2,7 +2,7 @@
 
 **Status: draft v1.1, 2026-11-22.** D1 (broad reading) and D4 are decided;
 D2, D3 and D5 are still open (§7). Nothing here changes the v1 dataset labels.
-Version string for `assist_suggestions.guideline_version`: `guideline-v1.1`.
+Version string: `guideline-v1.1`.
 
 All examples in this file are **made up** or heavily paraphrased. No Reddit
 text is quoted (this repository is public). The real gold items these rules
@@ -13,13 +13,10 @@ private and gitignored.
 
 ## 1. Purpose and status
 
-This guideline governs:
-
-- **the human gold labels** (`human_reviews` rows with `is_gold = 1`), which
-  are used only for evaluation (RULES §5.5), and
-- **reviewer-assist suggestions** (`assist_suggestions`), which a Claude agent
-  pre-computes for the review UI. The agent must apply exactly these rules
-  (§6.5).
+This guideline governs **the human gold labels** (`human_reviews` rows with
+`is_gold = 1`), which are used only for evaluation (RULES §5.5). A condensed
+form of it is the annotation prompt of datasets v4 and v5 (`guide-v1.1`,
+`src/uyam/annotate/prompts_guideline.py`).
 
 It does **not** change the v1 dataset. The 15,000 v1 labels were produced by
 three annotator LLMs and a blind adjudicator, all using the `sarc-v2` prompt in
@@ -51,7 +48,7 @@ definition sits from this one.
 | # | Topic | `sarc-v2` prompt | This guideline | Direction |
 |---|---|---|---|---|
 | 1 | Partial sarcasm in a long target | silent | sarcastic if **any** sentence of the target is (§2, T2) | looser than whatever each model did on its own |
-| 2 | Sarcastic span | not collected | copy the sarcastic sentence(s) into `sarcastic_span` | new; humans and assist only |
+| 2 | Sarcastic span | not collected | copy the sarcastic sentence(s) into `sarcastic_span` | new; humans only |
 | 3 | What counts as a gap | "intended meaning differs from the literal one AND at least one cue" | same, plus: what the author *means* must be a real attitude, not just "I'm kidding" (§3, step 4) | slightly stricter than the prompt's wording |
 | 4 | Gap without a polarity flip (mock praise, a fake apology, feigned agreement) | covered: polarity inversion is one cue of four, and rhetorical intent lists mock praise and feigned agreement | same as the prompt | **looser than how the adjudicator applied the prompt**: its rationales demand a strict inversion of the literal meaning |
 | 5 | Hyperbole alone | a cue; still needs intended ≠ literal | never enough on its own (H2) | same, made explicit |
@@ -68,7 +65,7 @@ the gold subset "using the same definitions given to the models and without
 seeing the model labels". Once this guideline is adopted, that sentence should
 say the definitions were *made operational in a written guideline*, cite it
 (for example as an appendix), state that the first 31 items were labeled
-before it existed, and describe the assist flow (§6.4). Rows 1, 6, 7 and 12
+before it existed. Rows 1, 6, 7 and 12
 of the table are where the human label can differ from the ensemble purely
 because of the guideline. Row 6 (D1) is the largest such difference, so gold
 κ should be reported twice: on all items, and with the `D1`-tagged items
@@ -451,7 +448,7 @@ sentiment. If you set them differently, say why in `notes`.
 
 ---
 
-## 6. When unsure, and the blind-first assist flow
+## 6. When unsure, and the first-pass rule
 
 **6.1 Use the `unsure` flag. Don't guess silently.** Set `unsure` whenever
 step 3 or step 6 applies, or whenever the context you'd need is missing.
@@ -464,9 +461,9 @@ the competing reading in `notes`. The export marks unsure items
 example `H3 ironic self-dep` or `H9 50/50`). That one line is what makes the
 labels auditable later.
 
-**6.3 Blind first.** On gold items, don't tick "Reveal model votes" before
-saving. If you do, the app records it (`votes_seen`), and that item is left
-out of the gold κ.
+**6.3 Label from the text, not the votes.** On gold items, don't tick
+"Reveal model votes" before saving. The app records it if you do
+(`votes_seen`).
 
 **6.3b Text-only, like the model (2026-11-22).** Label from what the page
 shows (the target, its parents, and the post title and body), exactly the
@@ -476,42 +473,16 @@ unseen media and hides the Reddit link until you save. Treat the warning as
 a prompt for H13: if the meaning hinges on the picture, give your best
 reading and tick `unsure`.
 
-**6.4 The assist flow.** (Since 2026-11-22 the review page has a toggle,
-*Show Claude's suggestion before I label*, for a second judgement while
-labeling. It is off by default. An item saved with it on is recorded as
-`assist_before_first_pass`. Its first pass is then Claude-informed rather
-than blind, and the card reports how many there are, next to the gold κ.)
+**6.4 The first pass.** Label the item and save. That first save is your
+**first-pass** label, kept in `first_pass_json`. You may revise later; a
+revision updates the labels but never replaces the first pass. **Every gold
+score (κ, precision and recall against each label set, for sarcasm,
+language and both sentiments) uses the first-pass label**, and so do
+`eval-report` and the LID accuracy. All 300 gold items are scored.
 
-1. Label the item blind and save. This is your **first-pass** label.
-2. Only after saving may the app show the Claude suggestion
-   (`assist_suggestions`: label, span, rationale, confidence).
-3. You may revise. If you do, the app keeps your first-pass labels in
-   `first_pass_json` and sets `assist_seen = 1`.
-4. **Gold κ (human vs ensemble, for sarcasm, language and both
-   sentiments) uses the first-pass label**, and so do `eval-report` and the
-   LID accuracy. Post-assist labels are reported separately and are never
-   the headline number. A correction you make before revealing anything is
-   saved as your label, but the first pass stays as first saved.
-
-*Implementation status (2026-11-19): all of this is in the Annotation Review
-tab (commit 2469da3). It has sentence checkboxes for the span, an "Unsure"
-checkbox, and a "Show Claude's take" button that appears only after the first
-save. The gold κ in the dataset card reads `first_pass_json`, and the export
-ships `human_gold.first_pass`, `sarcastic_span`, `unsure`, `assist_seen` and
-`votes_seen`.*
-
-**6.5 Rules for the assist agent.** The agent:
-
-- works from the target, its context, and this guideline **only**. It never
-  sees the ensemble's votes, the adjudicator's output, or any human label;
-- follows §3 step by step and writes a rationale of one or two sentences
-  that contains the *Says / Means* pair and the rule IDs it used;
-- fills `sarcastic`, `sarcastic_span`, `rationale`, `confidence`,
-  `source` (the model id), and `guideline_version = "guideline-v1.1"`;
-- follows §6.1 too: in a 50/50 case it outputs no, with low confidence.
-
-Running the assist sends item text to a third-party model provider. That is
-a processing step the thesis's ethics text should state (UYAM_LATEST §3.1).
+*Implementation (Annotation Review tab and the labeling site): sentence
+checkboxes for the span and an "Unsure" checkbox. The export ships
+`human_gold.first_pass`, `sarcastic_span` and `unsure`.*
 
 ---
 
@@ -534,7 +505,7 @@ a processing step the thesis's ethics text should state (UYAM_LATEST §3.1).
   the split and shipped-sarcastic strata are each weighted ×2). The two phatic
   items among the first 31 keep their labels; the export flags them
   (`flags.phatic`), so κ can be reported with and without them.
-- **D5. Re-label the first 31 under this guideline.** A blind second pass
+- **D5. Re-label the first 31 under this guideline.** A second pass
   at least two weeks after the first would also give the intra-annotator κ
   that the proposal planned. It has to happen **before** reading
   `data/guideline_examples.md`, which shows the earlier labels.
@@ -545,5 +516,5 @@ a processing step the thesis's ethics text should state (UYAM_LATEST §3.1).
 
 | Version | Date | Change |
 |---|---|---|
-| v1.1 draft | 2026-11-22 | D1 resolved (broad reading): wry *hugot*, self-pity and playful elevation count, tagged `D1` (step 4b, H1, H3, H4, §1.1 row 6). The gold queue was redrawn with shipped-sarcastic strata weighted ×2. Assist suggestions were regenerated under `guideline-v1.1`. |
-| v1 draft | 2026-11-19 | First written version, for Gio's review. Starts from `sarc-v2`. Adds the any-part rule and the sarcastic span (T2), quoted sarcasm (T3), the *Says/Means* gap test with the "real attitude" condition, cue sufficiency, hard cases H1–H13, the language counting rules, the `unsure` flag, and the blind-first assist flow. Checked against the 31 existing gold items (private: `data/guideline_examples.md`). |
+| v1.1 draft | 2026-11-22 | D1 resolved (broad reading): wry *hugot*, self-pity and playful elevation count, tagged `D1` (step 4b, H1, H3, H4, §1.1 row 6). The gold queue was redrawn with shipped-sarcastic strata weighted ×2. |
+| v1 draft | 2026-11-19 | First written version, for Gio's review. Starts from `sarc-v2`. Adds the any-part rule and the sarcastic span (T2), quoted sarcasm (T3), the *Says/Means* gap test with the "real attitude" condition, cue sufficiency, hard cases H1–H13, the language counting rules, the `unsure` flag, and the first-pass rule. Checked against the 31 existing gold items (private: `data/guideline_examples.md`). |
